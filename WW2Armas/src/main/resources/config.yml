@@ -1,0 +1,80 @@
+# WW2Armas
+# Controles. Minecraft no repite el clic izquierdo en el aire (solo el derecho se repite al mantenerlo),
+# por eso el fuego continuo va en el clic derecho:
+#   invertido (por defecto): clic derecho (mantener) = disparar, F = apuntar (alternar), clic izquierdo = recargar
+#   clasico: clic izquierdo = disparar (rafaga corta por clic), clic derecho (mantener) = apuntar, F = recargar
+controles:
+  modo: invertido
+
+# Action bar con balas, recarga, enfriamiento de armas lentas y estado de apuntar
+hud:
+  activado: true
+
+# Mundos donde funcionan las armas (vacio = todos)
+mundos: []
+
+municion:
+  # infinita = recargar siempre funciona. inventario = gasta items de municion (/armas municion <tipo> [n])
+  modo: infinita
+  # recargar solo al quedarse sin balas al disparar
+  recarga-automatica: false
+
+apuntar:
+  # Ticks de espera entre un apuntar y el siguiente (evita el spam de apuntar/desapuntar)
+  enfriamiento: 10
+  # Cuanto tiempo (ticks) sigue "apuntando" despues del ultimo clic derecho. El cliente repite el clic cada 4 ticks.
+  ventana: 6
+  # Zoom maximo permitido (el zoom sale de cambiar la velocidad de movimiento; maximo 2.0)
+  zoom-max: 2.0
+
+animacion:
+  # Quita el manotazo de espada al disparar (usa Haste IV invisible solo mientras llevas un arma de fuego)
+  sin-golpe: true
+
+disparo:
+  # Dano extra al pegar en la cabeza
+  multiplicador-cabeza: 1.5
+  # Cuanto baja el dano con la distancia (0 = nada, 0.3 = hasta 30% menos al alcance maximo)
+  caida-dano: 0.3
+  # Penalizacion de dispersion
+  dispersion-correr: 2.0
+  dispersion-saltar: 3.0
+  dispersion-agachado: 0.6
+  # Marca de impacto al jugador que dispara
+  sonido-impacto: "entity.arrow.hit_player"
+
+# Estela de la bala: unas pocas particulas, solo para jugadores cerca (optimizado).
+traza:
+  activada: true
+  # cuantas particulas como maximo por disparo
+  puntos: 3
+  # a que distancia ven la estela los jugadores
+  distancia: 40
+  # tamano de la particula (DUST)
+  tamano: 0.6
+  # color RGB
+  color: [255, 226, 140]
+  # distancia al inicio sin estela (para no tapar la vista)
+  inicio: 2.5
+
+impacto:
+  # una particula de bloque al pegar en pared
+  particula: true
+
+explosion:
+  # si es true tambien rompe bloques (apagado para no destruir arenas)
+  romper-bloques: false
+  # fuerza del empujon
+  empuje: 0.8
+
+# Resource pack: se manda al entrar (LostWorld-WW2-Armas-1.4.zip en mcpacks.dev). sha1 vacio = sin comprobar el hash.
+pack:
+  url: "https://example.com/resource-pack.zip"
+  sha1: ""
+  mensaje: "Pack de armas WW2"
+  forzar: false
+
+mensajes:
+  recargando: "&eRecargando..."
+  sin-municion: "&cSin municion"
+  cargador-lleno: "&7Cargador lleno"

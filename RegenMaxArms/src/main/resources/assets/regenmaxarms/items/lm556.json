@@ -1,0 +1,122 @@
+{
+ "model": {
+  "type": "minecraft:composite",
+  "models": [
+   {
+    "type": "minecraft:model",
+    "model": "regenmaxarms:item/gun/lm556_base"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+     {
+      "when": "red_dot",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/lm556_scope_red_dot"
+        },
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/lm556_irons_down"
+        }
+       ]
+      }
+     },
+     {
+      "when": "holo_sight",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/lm556_scope_holo_sight"
+        },
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/lm556_irons_down"
+        }
+       ]
+      }
+     },
+     {
+      "when": "acog_4x",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/lm556_scope_acog_4x"
+        },
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/lm556_irons_down"
+        }
+       ]
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/lm556_irons_up"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 1,
+    "cases": [
+     {
+      "when": "suppressor",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/lm556_muzzle_suppressor"
+      }
+     },
+     {
+      "when": "compensator",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/lm556_muzzle_compensator"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/lm556_muzzle_default"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 2,
+    "cases": [
+     {
+      "when": "vertical_grip",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/lm556_grip_vertical_grip"
+      }
+     },
+     {
+      "when": "angled_grip",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/lm556_grip_angled_grip"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:empty"
+   }
+  ]
+ }
+}

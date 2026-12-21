@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "regenmaxarms:gun_parts",
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:tripwire_hook",
+    "B": "minecraft:iron_block"
+  },
+  "pattern": [
+    "PPP",
+    "ITP",
+    "BIB"
+  ],
+  "result": {
+    "id": "regenmaxarms:lm556",
+    "count": 1
+  }
+}

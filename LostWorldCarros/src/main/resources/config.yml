@@ -1,0 +1,593 @@
+# LostWorldCarros 0.9.0
+# Controles (por si en tu cliente quedan al reves):
+controles:
+  invertir-giro: false     # true = intercambia A y D
+  invertir-marcha: false   # true = intercambia W y S
+
+# Resource pack de los carros (lo manda este plugin al entrar; se suma a otros packs como las camisetas).
+# Sube LostWorld-Carros-Java-1.0.zip a https://mc-packs.net: el enlace queda igual que este.
+resource-pack:
+  activado: true
+  url: "https://example.com/resource-pack.zip"
+  sha1: ""
+  obligatorio: false
+
+# Forma de manejar por defecto para los carros nuevos:
+#   servidor = fisica propia del plugin (W/S acelerar y frenar, A/D girar, espacio salto, Ctrl turbo).
+#              Se siente como un carro de verdad, pero con ping alto hay un pequeno retraso.
+#   montura  = un caballo invisible que mueve tu propio juego (cero retraso).
+#              Se gira con el raton y A/D mueven de lado.
+modo: servidor
+
+# Distancia (bloques) a la que se ven los carros
+distancia-vista: 96
+
+fisica:
+  velocidad-max: 1.1          # bloques por tick (1.1 = 79 km/h)
+  aceleracion: 0.04
+  freno: 0.07
+  reversa-max: 0.35
+  friccion: 0.985             # al soltar W/S (1 = no frena nunca)
+  giro-max: 5.5               # grados por tick
+  giro-velocidad-plena: 0.3   # a partir de esta velocidad gira con toda la fuerza
+  giro-alta-velocidad: 0.6    # a toda velocidad gira este porcentaje (0.6 = 60%)
+  agarre: 0.5                 # que tan rapido se corrige el deslizamiento de lado
+  agarre-derrape: 0.07
+  control-aire: 0.35
+  gravedad: 0.08
+  salto: 0.6
+  escalon: 1.0                # altura que sube sin saltar (1 = un bloque)
+  rebote-pared: 0.3
+  empujar: 0.9                # fuerza con la que empuja a jugadores y mobs (0 = no empuja)
+  voltereta-impulso: 0.5      # empuje del doble salto con direccion (voltereta)
+  pared:                      # manejar por paredes rectas, como en Rocket League
+    activado: true
+    subir-min: 0.55           # velocidad minima para subirse al chocar de frente
+    gravedad: 0.45            # cuanto pesa la gravedad en la pared (0 = pegado del todo, 1 = normal)
+    despegar-min: 0.22        # por debajo de esta velocidad (y sin acelerar) el carro se cae
+    salto: 0.55               # empuje al saltar desde la pared hacia afuera
+  carrera:                    # salto SOLO del modo carreras (los otros modos usan "salto" de arriba)
+    salto: 0.68               # empuje al saltar (0.6 = el viejo: ~2 bloques; 0.68 = ~3.7 bloques tocando, ~4.5 manteniendo)
+    salto-velocidad: 0.10     # extra al saltar a toda velocidad
+    mantener: 0.6             # con la barra apretada la gravedad pesa menos: salta mas alto (1 = sin efecto)
+    mantener-ticks: 8         # cuantos ticks dura ese efecto
+    salto-placa: 0.85         # empuje de las placas de salto (~5 bloques de alto, ~22 de largo)
+    velocidad-placa: 0.85     # velocidad minima hacia adelante al despegar de una placa
+    coyote: 5                 # ticks despues de salir del piso en que aun puedes saltar
+    buffer: 5                 # ticks antes de aterrizar en que el salto apretado queda guardado
+  choque-carros: 0.5          # rebote entre carros (0 = los carros no chocan entre si)
+  espacio: salto              # salto | derrape
+  suavizado: 2                # ticks de interpolacion (1 = mas exacto, 3 = mas suave)
+  turbo:
+    aceleracion: 0.08
+    velocidad-max: 1.7
+    gasto: 0.012              # por tick (0.012 = unos 4 segundos de turbo lleno)
+    recarga: 0.003
+
+# Balon estilo Rocket League (/carro balon). El golpe sale en la linea del centro del carro
+# al punto de contacto: las esquinas y las volteretas pegan mas fuerte.
+balon:
+  radio: 1.25
+  gravedad: 0.03
+  roce-aire: 0.996
+  roce-suelo: 0.985
+  rebote-suelo: 0.72
+  rebote-pared: 0.78
+  velocidad-max: 2.4
+  textura: ""                # cabeza del balon: vacio = balon de futbol; acepta url o hash de textures.minecraft.net
+  golpe:
+    base: 0.22               # golpe minimo al tocar el balon
+    velocidad: 1.15          # cuanto de la velocidad de acercamiento pasa al balon
+    arrastre: 0.35           # cuanto de la velocidad del carro se suma siempre
+    esquina: 1.5             # multiplicador al pegar con una esquina del carro
+    voltereta: 1.45          # multiplicador durante la voltereta
+    subir: 0.18              # empuje extra hacia arriba en cada golpe
+
+montura:
+  velocidad: 0.42             # atributo de velocidad del caballo (uno normal: 0.11 a 0.34)
+  turbo: 1.5                  # multiplica la velocidad con Ctrl
+  escalon: 1.1
+  salto: 0.55
+  escala: 0.45                # tamano del caballo invisible (baja el asiento)
+  ajuste-altura: 0.0          # mueve el modelo arriba/abajo si queda mal
+
+# Lobby de la red (/lobby). Los puestos se crean solos al usar /construir lobby;
+# despues quedan guardados aqui abajo en lobby.puestos y puedes editarles nombre,
+# icono, comando y las opciones del submenu.
+lobby:
+  mundo: ""
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  yaw: 0.0
+  # Dar la brujula del menu al entrar al mundo del lobby
+  brujula: true
+  ranura-brujula: 8
+
+# Modo Rocket League (/rl)
+rocket:
+  # Duracion del partido en minutos. Si goles-para-ganar es 0, gana el que mas goles tenga al final.
+  minutos: 5
+  goles-para-ganar: 0
+  # Monedas que se ganan
+  monedas-gol: 25
+  monedas-victoria: 100
+  monedas-partido: 25
+  # Precio por defecto de un carro en la tienda (se puede poner uno por carro abajo)
+  precio-por-defecto: 1200
+  # Un solo modo (Carros Futbol = Rocket League): colas 1v1 a 5v5 en 8 estadios con tema (clasico, noche, nieve,
+  # desierto, nether, ciudad, oceano, end). Se construyen solos la primera vez (mundo lwrl_estadios8).
+  # Medidas por estadio: 128 x 128 bloques (8 chunks x 8 chunks) y 60 de alto.
+  estadios:
+    auto: true
+    cantidad: 8
+    largo: 128
+    ancho: 128
+    alto: 60
+  # Parque libre: una cancha amplia siempre abierta para practicar con el balon
+  parque:
+    monedas-gol: 10
+    largo: 160
+    ancho: 128
+    alto: 60
+  # Los tres carros con los que arranca todo el mundo, gratis
+  carros-gratis: [provisional, deportivo, kart]
+  efectos-gratis: [chispas]
+  monedas-inicio: 0
+  # Item de la hotbar que abre el menu de Rocket League (como el balon de los partidos de futbol).
+  # Parate en tu lobby y escribe /rl item aqui para agregar ese mundo.
+  item:
+    activado: true
+    material: MINECART
+    nombre: "&b&lRocket League"
+    ranura: 5
+    mundos: []
+  # A donde vuelven los jugadores al terminar. Se pone parado ahi con /rl arena lobby
+  lobby:
+    mundo: ""
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    yaw: 0.0
+  precios:
+    musculo: 900
+    camioneta: 900
+    formula: 1500
+    aventadorsv: 2500
+    centenario: 2500
+    countach: 2200
+    lanzador: 2500
+    revuelto: 3000
+    sian: 3000
+    sianroadster: 3200
+    sto: 2800
+    tecnica: 2800
+    temerario: 3000
+    terzo: 3500
+  # Pinturas (colores) de la tienda. Cada carro trae su diseno original gratis; las demas pinturas se compran
+  # por carro (un color comprado para un carro no sirve en otro). colores = RGB; con 2 o mas colores la pintura
+  # es un degradado (sombras -> luces). bloque = material con el que se pinta en los carros de bloques.
+  # Los carros con resource pack (Lamborghini) se pintan con las texturas que genera tools/skins.py.
+  pinturas:
+    precio-defecto: 600
+    mapa:
+      rojo:       {nombre: "Rojo",         precio: 300,  bloque: RED_CONCRETE,        icono: RED_DYE,        colores: [[225, 20, 25]]}
+      azul:       {nombre: "Azul",         precio: 300,  bloque: BLUE_CONCRETE,       icono: BLUE_DYE,       colores: [[20, 70, 235]]}
+      verde:      {nombre: "Verde",        precio: 300,  bloque: GREEN_CONCRETE,      icono: GREEN_DYE,      colores: [[25, 160, 50]]}
+      amarillo:   {nombre: "Amarillo",     precio: 300,  bloque: YELLOW_CONCRETE,     icono: YELLOW_DYE,     colores: [[250, 205, 20]]}
+      naranja:    {nombre: "Naranja",      precio: 300,  bloque: ORANGE_CONCRETE,     icono: ORANGE_DYE,     colores: [[250, 105, 10]]}
+      gris:       {nombre: "Gris",         precio: 300,  bloque: GRAY_CONCRETE,       icono: GRAY_DYE,       colores: [[110, 112, 118]]}
+      blanco:     {nombre: "Blanco perla", precio: 600,  bloque: WHITE_CONCRETE,      icono: WHITE_DYE,      colores: [[240, 242, 245]]}
+      negro:      {nombre: "Negro",        precio: 600,  bloque: BLACK_CONCRETE,      icono: BLACK_DYE,      colores: [[28, 28, 32]]}
+      morado:     {nombre: "Morado",       precio: 600,  bloque: PURPLE_CONCRETE,     icono: PURPLE_DYE,     colores: [[140, 40, 210]]}
+      rosa:       {nombre: "Rosa",         precio: 600,  bloque: PINK_CONCRETE,       icono: PINK_DYE,       colores: [[250, 120, 190]]}
+      cian:       {nombre: "Cian",         precio: 600,  bloque: CYAN_CONCRETE,       icono: CYAN_DYE,       colores: [[20, 190, 200]]}
+      lima:       {nombre: "Lima",         precio: 600,  bloque: LIME_CONCRETE,       icono: LIME_DYE,       colores: [[140, 235, 30]]}
+      celeste:    {nombre: "Celeste",      precio: 600,  bloque: LIGHT_BLUE_CONCRETE, icono: LIGHT_BLUE_DYE, colores: [[90, 190, 250]]}
+      marron:     {nombre: "Marron",       precio: 600,  bloque: BROWN_CONCRETE,      icono: BROWN_DYE,      colores: [[120, 75, 40]]}
+      oro:        {nombre: "Oro",          precio: 1200, bloque: GOLD_BLOCK,          icono: GOLD_INGOT,     colores: [[245, 195, 40]]}
+      plata:      {nombre: "Plata",        precio: 1200, bloque: IRON_BLOCK,          icono: IRON_INGOT,     colores: [[200, 205, 212]]}
+      cobre:      {nombre: "Cobre",        precio: 1200, bloque: COPPER_BLOCK,        icono: COPPER_INGOT,   colores: [[190, 105, 70]]}
+      carmesi:    {nombre: "Carmesi",      precio: 1200, bloque: RED_NETHER_BRICKS,   icono: NETHER_BRICK,   colores: [[130, 10, 35]]}
+      medianoche: {nombre: "Medianoche",   precio: 1200, bloque: BLUE_TERRACOTTA,     icono: INK_SAC,        colores: [[18, 24, 70]]}
+      esmeralda:  {nombre: "Esmeralda",    precio: 1200, bloque: EMERALD_BLOCK,       icono: EMERALD,        colores: [[20, 200, 110]]}
+      galaxia:    {nombre: "Galaxia",      precio: 2500, bloque: PURPLE_CONCRETE,     icono: AMETHYST_SHARD, colores: [[20, 15, 90], [120, 40, 200], [250, 110, 220]]}
+      atardecer:  {nombre: "Atardecer",    precio: 2500, bloque: ORANGE_CONCRETE,     icono: FIRE_CHARGE,    colores: [[140, 15, 60], [250, 90, 20], [255, 210, 70]]}
+      hielo:      {nombre: "Hielo",        precio: 2500, bloque: PACKED_ICE,          icono: SNOWBALL,       colores: [[40, 110, 200], [150, 215, 255], [245, 252, 255]]}
+      lava:       {nombre: "Lava",         precio: 2500, bloque: MAGMA_BLOCK,         icono: MAGMA_CREAM,    colores: [[25, 10, 10], [200, 40, 10], [255, 170, 30]]}
+      neon:       {nombre: "Neon",         precio: 2500, bloque: LIME_CONCRETE,       icono: GLOW_INK_SAC,   colores: [[10, 90, 220], [20, 230, 210], [170, 255, 60]]}
+      diamante:   {nombre: "Diamante",     precio: 2500, bloque: DIAMOND_BLOCK,       icono: DIAMOND,        colores: [[60, 190, 190], [150, 250, 240]]}
+  # Efectos de gol de la tienda. particula = nombre de Particle, sonido = nombre de Sound.
+  efectos:
+    chispas: {nombre: "Chispas", precio: 0, particula: CRIT, cantidad: 80, sonido: ENTITY_FIREWORK_ROCKET_BLAST, icono: FIREWORK_STAR}
+    explosion: {nombre: "Explosion", precio: 400, particula: EXPLOSION_EMITTER, cantidad: 3, sonido: ENTITY_GENERIC_EXPLODE, icono: TNT}
+    fuego: {nombre: "Llamarada", precio: 600, particula: FLAME, cantidad: 140, sonido: ITEM_FIRECHARGE_USE, icono: BLAZE_POWDER}
+    hielo: {nombre: "Congelado", precio: 600, particula: SNOWFLAKE, cantidad: 160, sonido: BLOCK_GLASS_BREAK, icono: BLUE_ICE}
+    rayo: {nombre: "Tormenta", precio: 900, particula: ELECTRIC_SPARK, cantidad: 180, sonido: ENTITY_LIGHTNING_BOLT_THUNDER, icono: LIGHTNING_ROD}
+    corazones: {nombre: "Corazones", precio: 350, particula: HEART, cantidad: 40, sonido: ENTITY_PLAYER_LEVELUP, icono: POPPY}
+    alma: {nombre: "Almas", precio: 800, particula: SOUL, cantidad: 120, sonido: PARTICLE_SOUL_ESCAPE, icono: SOUL_LANTERN}
+    oro: {nombre: "Lluvia de oro", precio: 1200, particula: DUST, cantidad: 200, color: [255, 200, 40], sonido: BLOCK_AMETHYST_BLOCK_CHIME, icono: GOLD_INGOT}
+    neon: {nombre: "Neon", precio: 1500, particula: DUST, cantidad: 220, color: [0, 230, 255], sonido: BLOCK_BEACON_POWER_SELECT, icono: SEA_LANTERN}
+    dragon: {nombre: "Aliento de dragon", precio: 2500, particula: DRAGON_BREATH, cantidad: 220, sonido: ENTITY_ENDER_DRAGON_GROWL, icono: DRAGON_HEAD}
+
+# Carreras estilo kart con poderes (/carrera). No necesita lobby: se entra con /carrera jugar.
+carrera:
+  activado: true
+  vueltas: 3                    # vueltas por defecto de las pistas nuevas (/carrera pista vueltas <pista> <n>)
+  minimo-jugadores: 2           # en la cola, con este numero arranca la cuenta de espera
+  maximo-jugadores: 8           # hasta 12 puestos de largada
+  espera-segundos: 20           # espera en la cola antes de arrancar (se salta si se llena)
+  tiempo-extra-segundos: 45     # cuando llega el primero, los demas tienen esto para terminar
+  turbo-propio: false           # false = Ctrl usa el poder (y el carro no tiene su turbo de siempre)
+  salto: true                   # espacio salta (los muros miden 3 bloques, no se pueden saltar)
+  salto-mejorado: true          # salto de carreras mas alto y con margen (ver fisica.carrera); false = el salto de siempre
+  carro: ""                     # modelo para todos; vacio = el carro equipado en Rocket League (o kart)
+  factor-velocidad: 1.0         # 1.0 = la velocidad normal de los carros
+  arranque-turbo: 1.2           # empuje si tienes W apretada justo en el "YA"
+  placa-turbo-segundos: 1.25    # placas magenta del piso
+  cajas-reaparecen-segundos: 3
+  premios: [60, 40, 25, 10]     # monedas por puesto (las mismas de la tienda de Rocket League)
+  # A donde vuelven los pilotos al terminar. Vacio = a donde estaba cada uno (no hace falta lobby).
+  volver:
+    mundo: ""
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    yaw: 0.0
+  # Construir pistas sin lag: milisegundos de trabajo por tick y chunks cargando a la vez
+  construir-ms-por-tick: 25
+  construir-chunks-a-la-vez: 8
+  # Generador de pistas (/carrera pista ver [minutos ancho tema desnivel semilla])
+  pista:
+    minutos: 3                  # lo que tarda una vuelta (con bloques-por-segundo de abajo)
+    ancho: 15                   # ancho del asfalto (impar, 9 a 31)
+    tema: clasica               # clasica | desierto | nieve | nether | volcan
+    desnivel: 6                 # bloques de subida maxima
+    bloques-por-segundo: 20     # velocidad media de un carro (para calcular el largo)
+    previa-segundos: 60         # cuanto duran las particulas de la previa
+  poderes:
+    turbo: {activado: true, segundos: 2.0, velocidad: 1.75}
+    disparo: {activado: true, velocidad: 1.7}
+    misil: {activado: true, velocidad: 2.0}
+    escudo: {activado: true, segundos: 10}
+    aceite: {activado: true}
+    iman: {activado: true, segundos: 3.5}
+    rayo: {activado: true}
+
+# Construccion de canchas y arenas (/construir)
+construir:
+  # Cuantos bloques se ponen por tick. Mas alto = mas rapido pero mas lag.
+  bloques-por-tick: 4000
+
+# Modelos. Ejes del carro: +Z adelante, +Y arriba, +X izquierda. 0,0,0 = centro del piso del carro.
+# Piezas de bloque: bloque, desde [x,y,z], tam [x,y,z]. Piezas de modelo (resource pack): modelo, centro, escala.
+# rueda: delantera (gira con el volante) | trasera
+modelos:
+  provisional:
+    nombre: "Buggy provisional"
+    pintura: [RED_CONCRETE]   # material que cambia de color al poner una pintura
+    hitbox: {ancho: 1.8, alto: 1.2, largo: 3.0}
+    asiento: [0, 0.5, -0.35]
+    giro-ruedas: 25
+    ruedas-giran: false
+    piezas:
+      - {bloque: RED_CONCRETE, desde: [-0.8, 0.25, -1.45], tam: [1.6, 0.35, 2.9]}
+      - {bloque: RED_CONCRETE, desde: [-0.75, 0.6, 0.45], tam: [1.5, 0.25, 0.95]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.7, 0.6, 0.35], tam: [1.4, 0.55, 0.08]}
+      - {bloque: BLACK_WOOL, desde: [-0.4, 0.6, -0.75], tam: [0.8, 0.12, 0.7]}
+      - {bloque: BLACK_WOOL, desde: [-0.4, 0.6, -0.85], tam: [0.8, 0.7, 0.12]}
+      - {bloque: RED_CONCRETE, desde: [-0.8, 0.6, -1.45], tam: [1.6, 0.25, 0.5]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.85, 0.95, -1.5], tam: [1.7, 0.06, 0.35]}
+      - {bloque: GRAY_CONCRETE, desde: [-0.6, 0.85, -1.4], tam: [0.08, 0.12, 0.1]}
+      - {bloque: GRAY_CONCRETE, desde: [0.52, 0.85, -1.4], tam: [0.08, 0.12, 0.1]}
+      - {bloque: SEA_LANTERN, desde: [0.4, 0.4, 1.45], tam: [0.3, 0.15, 0.04]}
+      - {bloque: SEA_LANTERN, desde: [-0.7, 0.4, 1.45], tam: [0.3, 0.15, 0.04]}
+      - {bloque: REDSTONE_BLOCK, desde: [0.45, 0.45, -1.49], tam: [0.25, 0.1, 0.04]}
+      - {bloque: REDSTONE_BLOCK, desde: [-0.7, 0.45, -1.49], tam: [0.25, 0.1, 0.04]}
+      - {bloque: BLACK_CONCRETE, desde: [0.72, 0.0, 0.7], tam: [0.28, 0.55, 0.55], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [-1.0, 0.0, 0.7], tam: [0.28, 0.55, 0.55], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [0.72, 0.0, -1.2], tam: [0.28, 0.6, 0.6], rueda: trasera}
+      - {bloque: BLACK_CONCRETE, desde: [-1.0, 0.0, -1.2], tam: [0.28, 0.6, 0.6], rueda: trasera}
+
+  # ---- Pack de carros de bloques (no necesitan resource pack)
+  deportivo:
+    nombre: "Deportivo"
+    pintura: [YELLOW_CONCRETE]   # material que cambia de color al poner una pintura
+    hitbox: {ancho: 1.8, alto: 1.2, largo: 3.6}
+    asiento: [0, 0.55, -0.3]
+    giro-ruedas: 28
+    ruedas-giran: true
+    piezas:
+      - {bloque: BLACK_CONCRETE, desde: [-0.9, 0.18, -1.8], tam: [1.8, 0.14, 3.6]}
+      - {bloque: YELLOW_CONCRETE, desde: [-0.85, 0.32, -1.75], tam: [1.7, 0.3, 3.5]}
+      - {bloque: YELLOW_CONCRETE, desde: [-0.8, 0.62, 0.5], tam: [1.6, 0.14, 1.1]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.25, 0.76, 0.7], tam: [0.5, 0.05, 0.5]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.55, 0.36, 1.76], tam: [1.1, 0.16, 0.06]}
+      - {bloque: SEA_LANTERN, desde: [0.42, 0.54, 1.76], tam: [0.34, 0.12, 0.06]}
+      - {bloque: SEA_LANTERN, desde: [-0.76, 0.54, 1.76], tam: [0.34, 0.12, 0.06]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.72, 0.62, 0.28], tam: [1.44, 0.26, 0.1]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.66, 0.86, 0.1], tam: [1.32, 0.22, 0.1]}
+      - {bloque: YELLOW_CONCRETE, desde: [-0.68, 1.06, -0.68], tam: [1.36, 0.1, 0.82]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [0.79, 0.64, -0.62], tam: [0.06, 0.4, 0.9]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.85, 0.64, -0.62], tam: [0.06, 0.4, 0.9]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.66, 0.84, -0.86], tam: [1.32, 0.24, 0.1]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.72, 0.62, -1.04], tam: [1.44, 0.24, 0.1]}
+      - {bloque: YELLOW_CONCRETE, desde: [-0.8, 0.62, -1.72], tam: [1.6, 0.14, 0.7]}
+      - {bloque: BLACK_CONCRETE, desde: [0.42, 0.76, -1.6], tam: [0.1, 0.14, 0.1]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.52, 0.76, -1.6], tam: [0.1, 0.14, 0.1]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.8, 0.9, -1.74], tam: [1.6, 0.07, 0.3]}
+      - {bloque: REDSTONE_BLOCK, desde: [0.38, 0.52, -1.82], tam: [0.36, 0.12, 0.05]}
+      - {bloque: REDSTONE_BLOCK, desde: [-0.74, 0.52, -1.82], tam: [0.36, 0.12, 0.05]}
+      - {bloque: IRON_BLOCK, desde: [0.22, 0.3, -1.85], tam: [0.18, 0.12, 0.06]}
+      - {bloque: IRON_BLOCK, desde: [-0.4, 0.3, -1.85], tam: [0.18, 0.12, 0.06]}
+      - {bloque: BLACK_CONCRETE, desde: [0.85, 0.72, 0.22], tam: [0.12, 0.09, 0.09]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.97, 0.72, 0.22], tam: [0.12, 0.09, 0.09]}
+      - {bloque: BLACK_CONCRETE, desde: [0.62, 0.03, 0.78], tam: [0.3, 0.54, 0.54], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.92, 0.03, 0.78], tam: [0.3, 0.54, 0.54], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [0.62, 0.0, -1.35], tam: [0.3, 0.6, 0.6], rueda: trasera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.92, 0.0, -1.35], tam: [0.3, 0.6, 0.6], rueda: trasera}
+      - {bloque: LIGHT_GRAY_CONCRETE, desde: [0.9, 0.21, 0.96], tam: [0.05, 0.18, 0.18], rueda: delantera}
+      - {bloque: LIGHT_GRAY_CONCRETE, desde: [-0.95, 0.21, 0.96], tam: [0.05, 0.18, 0.18], rueda: delantera}
+      - {bloque: LIGHT_GRAY_CONCRETE, desde: [0.9, 0.21, -1.14], tam: [0.05, 0.18, 0.18], rueda: trasera}
+      - {bloque: LIGHT_GRAY_CONCRETE, desde: [-0.95, 0.21, -1.14], tam: [0.05, 0.18, 0.18], rueda: trasera}
+  musculo:
+    nombre: "Músculo"
+    pintura: [RED_CONCRETE]   # material que cambia de color al poner una pintura
+    hitbox: {ancho: 1.9, alto: 1.4, largo: 4.0}
+    asiento: [0, 0.7, -0.35]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {bloque: BLACK_CONCRETE, desde: [-0.95, 0.2, -2.0], tam: [1.9, 0.15, 4.0]}
+      - {bloque: RED_CONCRETE, desde: [-0.9, 0.35, -1.95], tam: [1.8, 0.45, 3.9]}
+      - {bloque: RED_CONCRETE, desde: [-0.85, 0.8, 0.55], tam: [1.7, 0.12, 1.3]}
+      - {bloque: BLACK_WOOL, desde: [-0.3, 0.92, 0.55], tam: [0.6, 0.03, 1.3]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.3, 0.92, 0.9], tam: [0.6, 0.14, 0.55]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.6, 0.5, 1.92], tam: [1.2, 0.22, 0.06]}
+      - {bloque: SEA_LANTERN, desde: [0.62, 0.55, 1.92], tam: [0.26, 0.14, 0.06]}
+      - {bloque: SEA_LANTERN, desde: [-0.88, 0.55, 1.92], tam: [0.26, 0.14, 0.06]}
+      - {bloque: IRON_BLOCK, desde: [-0.95, 0.32, 1.94], tam: [1.9, 0.12, 0.08]}
+      - {bloque: TINTED_GLASS, desde: [-0.78, 0.92, 0.3], tam: [1.56, 0.32, 0.1]}
+      - {bloque: RED_CONCRETE, desde: [-0.75, 1.22, -0.85], tam: [1.5, 0.1, 1.1]}
+      - {bloque: TINTED_GLASS, desde: [0.84, 0.86, -0.78], tam: [0.06, 0.38, 1.05]}
+      - {bloque: TINTED_GLASS, desde: [-0.9, 0.86, -0.78], tam: [0.06, 0.38, 1.05]}
+      - {bloque: TINTED_GLASS, desde: [-0.72, 0.92, -1.02], tam: [1.44, 0.3, 0.1]}
+      - {bloque: RED_CONCRETE, desde: [-0.88, 0.8, -1.95], tam: [1.76, 0.14, 0.85]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.88, 0.94, -1.98], tam: [1.76, 0.08, 0.25]}
+      - {bloque: REDSTONE_BLOCK, desde: [0.33, 0.56, -2.02], tam: [0.45, 0.14, 0.06]}
+      - {bloque: REDSTONE_BLOCK, desde: [-0.78, 0.56, -2.02], tam: [0.45, 0.14, 0.06]}
+      - {bloque: IRON_BLOCK, desde: [-0.95, 0.32, -2.06], tam: [1.9, 0.12, 0.08]}
+      - {bloque: LIGHT_GRAY_CONCRETE, desde: [0.26, 0.24, -2.08], tam: [0.16, 0.12, 0.08]}
+      - {bloque: LIGHT_GRAY_CONCRETE, desde: [-0.42, 0.24, -2.08], tam: [0.16, 0.12, 0.08]}
+      - {bloque: BLACK_CONCRETE, desde: [0.9, 0.95, 0.32], tam: [0.14, 0.1, 0.1]}
+      - {bloque: BLACK_CONCRETE, desde: [-1.04, 0.95, 0.32], tam: [0.14, 0.1, 0.1]}
+      - {bloque: BLACK_CONCRETE, desde: [0.66, 0.02, 0.89], tam: [0.3, 0.62, 0.62], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.96, 0.02, 0.89], tam: [0.3, 0.62, 0.62], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [0.66, 0.02, -1.51], tam: [0.3, 0.62, 0.62], rueda: trasera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.96, 0.02, -1.51], tam: [0.3, 0.62, 0.62], rueda: trasera}
+      - {bloque: GOLD_BLOCK, desde: [0.94, 0.24, 1.11], tam: [0.05, 0.18, 0.18], rueda: delantera}
+      - {bloque: GOLD_BLOCK, desde: [-0.99, 0.24, 1.11], tam: [0.05, 0.18, 0.18], rueda: delantera}
+      - {bloque: GOLD_BLOCK, desde: [0.94, 0.24, -1.29], tam: [0.05, 0.18, 0.18], rueda: trasera}
+      - {bloque: GOLD_BLOCK, desde: [-0.99, 0.24, -1.29], tam: [0.05, 0.18, 0.18], rueda: trasera}
+  camioneta:
+    nombre: "Camioneta"
+    pintura: [BLUE_CONCRETE]   # material que cambia de color al poner una pintura
+    hitbox: {ancho: 2.0, alto: 1.8, largo: 4.4}
+    asiento: [0, 1.0, 0.1]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {bloque: BLACK_CONCRETE, desde: [-1.0, 0.3, -2.2], tam: [2.0, 0.2, 4.4]}
+      - {bloque: BLUE_CONCRETE, desde: [-0.95, 0.5, -2.15], tam: [1.9, 0.3, 4.3]}
+      - {bloque: BLUE_CONCRETE, desde: [-0.9, 0.8, 0.9], tam: [1.8, 0.35, 1.2]}
+      - {bloque: IRON_BLOCK, desde: [-0.7, 0.55, 2.08], tam: [1.4, 0.35, 0.07]}
+      - {bloque: GLOWSTONE, desde: [0.72, 0.85, 2.08], tam: [0.24, 0.18, 0.07]}
+      - {bloque: GLOWSTONE, desde: [-0.96, 0.85, 2.08], tam: [0.24, 0.18, 0.07]}
+      - {bloque: IRON_BLOCK, desde: [-1.0, 0.35, 2.12], tam: [2.0, 0.18, 0.1]}
+      - {bloque: BLUE_CONCRETE, desde: [-0.9, 0.8, -0.55], tam: [1.8, 0.5, 1.3]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.8, 1.3, 0.58], tam: [1.6, 0.34, 0.1]}
+      - {bloque: BLUE_CONCRETE, desde: [-0.85, 1.62, -0.55], tam: [1.7, 0.12, 1.22]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [0.83, 1.3, -0.45], tam: [0.07, 0.34, 0.95]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.9, 1.3, -0.45], tam: [0.07, 0.34, 0.95]}
+      - {bloque: LIGHT_BLUE_STAINED_GLASS, desde: [-0.75, 1.3, -0.58], tam: [1.5, 0.3, 0.08]}
+      - {bloque: BLUE_CONCRETE, desde: [0.77, 0.8, -2.15], tam: [0.18, 0.35, 1.5]}
+      - {bloque: BLUE_CONCRETE, desde: [-0.95, 0.8, -2.15], tam: [0.18, 0.35, 1.5]}
+      - {bloque: BLUE_CONCRETE, desde: [-0.95, 0.8, -2.15], tam: [1.9, 0.35, 0.15]}
+      - {bloque: REDSTONE_BLOCK, desde: [0.58, 0.6, -2.24], tam: [0.3, 0.2, 0.06]}
+      - {bloque: REDSTONE_BLOCK, desde: [-0.88, 0.6, -2.24], tam: [0.3, 0.2, 0.06]}
+      - {bloque: IRON_BLOCK, desde: [-1.0, 0.35, -2.28], tam: [2.0, 0.18, 0.1]}
+      - {bloque: BLACK_CONCRETE, desde: [0.9, 1.25, 0.68], tam: [0.16, 0.12, 0.1]}
+      - {bloque: BLACK_CONCRETE, desde: [-1.06, 1.25, 0.68], tam: [0.16, 0.12, 0.1]}
+      - {bloque: BLACK_CONCRETE, desde: [0.68, 0.0, 0.99], tam: [0.34, 0.72, 0.72], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [-1.02, 0.0, 0.99], tam: [0.34, 0.72, 0.72], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [0.68, 0.0, -1.71], tam: [0.34, 0.72, 0.72], rueda: trasera}
+      - {bloque: BLACK_CONCRETE, desde: [-1.02, 0.0, -1.71], tam: [0.34, 0.72, 0.72], rueda: trasera}
+      - {bloque: IRON_BLOCK, desde: [0.98, 0.26, 1.25], tam: [0.06, 0.2, 0.2], rueda: delantera}
+      - {bloque: IRON_BLOCK, desde: [-1.04, 0.26, 1.25], tam: [0.06, 0.2, 0.2], rueda: delantera}
+      - {bloque: IRON_BLOCK, desde: [0.98, 0.26, -1.45], tam: [0.06, 0.2, 0.2], rueda: trasera}
+      - {bloque: IRON_BLOCK, desde: [-1.04, 0.26, -1.45], tam: [0.06, 0.2, 0.2], rueda: trasera}
+  formula:
+    nombre: "Fórmula"
+    pintura: [RED_CONCRETE]   # material que cambia de color al poner una pintura
+    hitbox: {ancho: 1.8, alto: 1.1, largo: 4.0}
+    asiento: [0, 0.45, -0.25]
+    giro-ruedas: 30
+    ruedas-giran: true
+    piezas:
+      - {bloque: WHITE_CONCRETE, desde: [-0.22, 0.3, 0.8], tam: [0.44, 0.18, 1.05]}
+      - {bloque: RED_CONCRETE, desde: [-0.8, 0.22, 1.5], tam: [1.6, 0.08, 0.42]}
+      - {bloque: BLACK_CONCRETE, desde: [0.74, 0.22, 1.48], tam: [0.06, 0.2, 0.46]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.8, 0.22, 1.48], tam: [0.06, 0.2, 0.46]}
+      - {bloque: WHITE_CONCRETE, desde: [-0.45, 0.25, -1.1], tam: [0.9, 0.35, 2.1]}
+      - {bloque: RED_CONCRETE, desde: [0.3, 0.6, -0.55], tam: [0.15, 0.2, 0.95]}
+      - {bloque: RED_CONCRETE, desde: [-0.45, 0.6, -0.55], tam: [0.15, 0.2, 0.95]}
+      - {bloque: RED_CONCRETE, desde: [-0.45, 0.6, 0.4], tam: [0.9, 0.18, 0.15]}
+      - {bloque: BLACK_WOOL, desde: [-0.25, 0.45, -0.5], tam: [0.5, 0.1, 0.75]}
+      - {bloque: RED_CONCRETE, desde: [-0.3, 0.6, -1.1], tam: [0.6, 0.28, 0.6]}
+      - {bloque: WHITE_CONCRETE, desde: [-0.15, 0.88, -0.95], tam: [0.3, 0.2, 0.4]}
+      - {bloque: RED_CONCRETE, desde: [0.45, 0.3, -0.95], tam: [0.35, 0.3, 1.35]}
+      - {bloque: RED_CONCRETE, desde: [-0.8, 0.3, -0.95], tam: [0.35, 0.3, 1.35]}
+      - {bloque: BLACK_CONCRETE, desde: [0.25, 0.6, -1.68], tam: [0.1, 0.3, 0.12]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.35, 0.6, -1.68], tam: [0.1, 0.3, 0.12]}
+      - {bloque: RED_CONCRETE, desde: [-0.7, 0.88, -1.95], tam: [1.4, 0.08, 0.45]}
+      - {bloque: BLACK_CONCRETE, desde: [0.64, 0.8, -1.95], tam: [0.06, 0.24, 0.45]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.7, 0.8, -1.95], tam: [0.06, 0.24, 0.45]}
+      - {bloque: BLACK_CONCRETE, desde: [-0.5, 0.2, -1.86], tam: [1.0, 0.14, 0.28]}
+      - {bloque: BLACK_CONCRETE, desde: [0.55, 0.0, 0.9], tam: [0.35, 0.7, 0.7], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.9, 0.0, 0.9], tam: [0.35, 0.7, 0.7], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [0.55, 0.0, -1.7], tam: [0.35, 0.7, 0.7], rueda: trasera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.9, 0.0, -1.7], tam: [0.35, 0.7, 0.7], rueda: trasera}
+      - {bloque: GOLD_BLOCK, desde: [0.88, 0.26, 1.16], tam: [0.05, 0.18, 0.18], rueda: delantera}
+      - {bloque: GOLD_BLOCK, desde: [-0.93, 0.26, 1.16], tam: [0.05, 0.18, 0.18], rueda: delantera}
+      - {bloque: GOLD_BLOCK, desde: [0.88, 0.26, -1.44], tam: [0.05, 0.18, 0.18], rueda: trasera}
+      - {bloque: GOLD_BLOCK, desde: [-0.93, 0.26, -1.44], tam: [0.05, 0.18, 0.18], rueda: trasera}
+  kart:
+    nombre: "Kart"
+    pintura: [LIME_CONCRETE]   # material que cambia de color al poner una pintura
+    hitbox: {ancho: 1.3, alto: 0.9, largo: 2.3}
+    asiento: [0, 0.35, -0.45]
+    giro-ruedas: 32
+    ruedas-giran: true
+    piezas:
+      - {bloque: LIME_CONCRETE, desde: [-0.55, 0.18, -1.0], tam: [1.1, 0.12, 2.0]}
+      - {bloque: LIME_CONCRETE, desde: [-0.35, 0.3, 0.72], tam: [0.7, 0.12, 0.35]}
+      - {bloque: BLACK_WOOL, desde: [-0.5, 0.2, 1.02], tam: [1.0, 0.16, 0.12]}
+      - {bloque: RED_CONCRETE, desde: [-0.3, 0.3, -0.78], tam: [0.6, 0.5, 0.15]}
+      - {bloque: RED_CONCRETE, desde: [-0.3, 0.3, -0.62], tam: [0.6, 0.1, 0.5]}
+      - {bloque: GRAY_CONCRETE, desde: [-0.06, 0.42, 0.25], tam: [0.12, 0.2, 0.08]}
+      - {bloque: BLACK_WOOL, desde: [-0.2, 0.58, 0.22], tam: [0.4, 0.24, 0.07]}
+      - {bloque: GRAY_CONCRETE, desde: [-0.3, 0.3, -1.02], tam: [0.6, 0.3, 0.22]}
+      - {bloque: IRON_BLOCK, desde: [0.14, 0.34, -1.12], tam: [0.12, 0.12, 0.14]}
+      - {bloque: LIME_CONCRETE, desde: [0.45, 0.22, -0.55], tam: [0.18, 0.14, 1.0]}
+      - {bloque: LIME_CONCRETE, desde: [-0.63, 0.22, -0.55], tam: [0.18, 0.14, 1.0]}
+      - {bloque: BLACK_CONCRETE, desde: [0.48, 0.0, 0.55], tam: [0.22, 0.4, 0.4], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.7, 0.0, 0.55], tam: [0.22, 0.4, 0.4], rueda: delantera}
+      - {bloque: BLACK_CONCRETE, desde: [0.5, 0.0, -0.94], tam: [0.26, 0.44, 0.44], rueda: trasera}
+      - {bloque: BLACK_CONCRETE, desde: [-0.76, 0.0, -0.94], tam: [0.26, 0.44, 0.44], rueda: trasera}
+
+  # ---- Lamborghinis convertidos del addon "Ultimate Lamborghini Pack" (TGplayz173, Skorp, Roi, LeanH).
+  # Necesitan el resource pack LostWorld-Carros. Si salen mirando hacia atras, cambia 'girar: 180' por 'girar: 0'.
+  aventadorsv:
+    nombre: "Lamborghini Aventador SV"
+    hitbox: {ancho: 2.0, alto: 1.06, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:aventadorsv_carroceria", centro: [0.0, 0.562, 0.0], escala: 1.4167, girar: 180, radio: 0.5}
+      - {modelo: "lwcarros:aventadorsv_rueda_del_izq", centro: [0.719, 0.312, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:aventadorsv_rueda_del_der", centro: [-0.719, 0.312, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:aventadorsv_ruedas_tras", centro: [0.0, 0.312, -1.281], escala: 0.5833, girar: 180, rueda: trasera, radio: 0.312}
+  centenario:
+    nombre: "Lamborghini Centenario"
+    hitbox: {ancho: 2.0, alto: 1.0, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:centenario_carroceria", centro: [0.0, 0.531, 0.0], escala: 1.4167, girar: 180, radio: 0.469}
+      - {modelo: "lwcarros:centenario_rueda_del_izq", centro: [0.719, 0.281, 1.031], escala: 0.1875, girar: 180, rueda: delantera, radio: 0.281}
+      - {modelo: "lwcarros:centenario_rueda_del_der", centro: [-0.719, 0.281, 1.031], escala: 0.1875, girar: 180, rueda: delantera, radio: 0.281}
+      - {modelo: "lwcarros:centenario_ruedas_tras", centro: [0.0, 0.281, -1.281], escala: 0.5833, girar: 180, rueda: trasera, radio: 0.281}
+  countach:
+    nombre: "Lamborghini Countach"
+    hitbox: {ancho: 2.0, alto: 1.0, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:countach_carroceria", centro: [0.0, 0.531, 0.0], escala: 1.4167, girar: 180, radio: 0.469}
+      - {modelo: "lwcarros:countach_rueda_del_izq", centro: [0.719, 0.312, 1.062], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:countach_rueda_del_der", centro: [-0.719, 0.312, 1.062], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:countach_ruedas_tras", centro: [0.0, 0.312, -1.25], escala: 0.625, girar: 180, rueda: trasera, radio: 0.312}
+  lanzador:
+    nombre: "Lamborghini Lanzador"
+    hitbox: {ancho: 1.88, alto: 1.25, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:lanzador_carroceria", centro: [0.0, 0.688, 0.0], escala: 1.4167, girar: 180, radio: 0.562}
+      - {modelo: "lwcarros:lanzador_rueda_del_izq", centro: [0.75, 0.344, 1.188], escala: 0.25, girar: 180, rueda: delantera, radio: 0.344}
+      - {modelo: "lwcarros:lanzador_rueda_del_der", centro: [-0.75, 0.344, 1.188], escala: 0.25, girar: 180, rueda: delantera, radio: 0.344}
+      - {modelo: "lwcarros:lanzador_ruedas_tras", centro: [0.0, 0.344, -1.281], escala: 0.625, girar: 180, rueda: trasera, radio: 0.344}
+  revuelto:
+    nombre: "Lamborghini Revuelto"
+    hitbox: {ancho: 2.0, alto: 1.06, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:revuelto_carroceria", centro: [0.0, 0.562, 0.0], escala: 1.4167, girar: 180, radio: 0.5}
+      - {modelo: "lwcarros:revuelto_rueda_del_izq", centro: [0.719, 0.312, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:revuelto_rueda_del_der", centro: [-0.719, 0.312, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:revuelto_ruedas_tras", centro: [0.0, 0.344, -1.344], escala: 0.625, girar: 180, rueda: trasera, radio: 0.344}
+  sian:
+    nombre: "Lamborghini Sian"
+    hitbox: {ancho: 2.0, alto: 1.0, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:sian_carroceria", centro: [0.0, 0.531, 0.0], escala: 1.4167, girar: 180, radio: 0.469}
+      - {modelo: "lwcarros:sian_rueda_del_izq", centro: [0.719, 0.312, 1.062], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:sian_rueda_del_der", centro: [-0.719, 0.312, 1.062], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:sian_ruedas_tras", centro: [0.0, 0.312, -1.219], escala: 0.5833, girar: 180, rueda: trasera, radio: 0.312}
+  sianroadster:
+    nombre: "Lamborghini Sian Roadster"
+    hitbox: {ancho: 2.0, alto: 1.0, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:sianroadster_carroceria", centro: [0.0, 0.531, 0.0], escala: 1.4167, girar: 180, radio: 0.469}
+      - {modelo: "lwcarros:sianroadster_rueda_del_izq", centro: [0.719, 0.312, 1.062], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:sianroadster_rueda_del_der", centro: [-0.719, 0.312, 1.062], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:sianroadster_ruedas_tras", centro: [0.0, 0.312, -1.219], escala: 0.5833, girar: 180, rueda: trasera, radio: 0.312}
+  sto:
+    nombre: "Lamborghini Huracan STO"
+    hitbox: {ancho: 2.12, alto: 1.12, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:sto_carroceria", centro: [0.0, 0.594, 0.0], escala: 1.4167, girar: 180, radio: 0.531}
+      - {modelo: "lwcarros:sto_rueda_del_izq", centro: [0.781, 0.312, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:sto_rueda_del_der", centro: [-0.781, 0.312, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:sto_ruedas_tras", centro: [0.0, 0.312, -1.344], escala: 0.625, girar: 180, rueda: trasera, radio: 0.312}
+  tecnica:
+    nombre: "Lamborghini Huracan Tecnica"
+    hitbox: {ancho: 2.12, alto: 1.12, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:tecnica_carroceria", centro: [0.0, 0.594, 0.0], escala: 1.4167, girar: 180, radio: 0.531}
+      - {modelo: "lwcarros:tecnica_rueda_del_izq", centro: [0.781, 0.344, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.344}
+      - {modelo: "lwcarros:tecnica_rueda_del_der", centro: [-0.781, 0.344, 1.094], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.344}
+      - {modelo: "lwcarros:tecnica_ruedas_tras", centro: [0.0, 0.344, -1.312], escala: 0.625, girar: 180, rueda: trasera, radio: 0.344}
+  temerario:
+    nombre: "Lamborghini Temerario"
+    hitbox: {ancho: 2.12, alto: 1.12, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:temerario_carroceria", centro: [0.0, 0.594, 0.0], escala: 1.4167, girar: 180, radio: 0.531}
+      - {modelo: "lwcarros:temerario_rueda_del_izq", centro: [0.781, 0.312, 1.031], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:temerario_rueda_del_der", centro: [-0.781, 0.312, 1.031], escala: 0.2292, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:temerario_ruedas_tras", centro: [0.0, 0.312, -1.312], escala: 0.5833, girar: 180, rueda: trasera, radio: 0.312}
+  terzo:
+    nombre: "Lamborghini Terzo Millennio"
+    hitbox: {ancho: 2.0, alto: 0.94, largo: 4.24}
+    asiento: [0.35, 0.3, -0.25]
+    giro-ruedas: 25
+    ruedas-giran: true
+    piezas:
+      - {modelo: "lwcarros:terzo_carroceria", centro: [0.0, 0.469, 0.0], escala: 1.4167, girar: 180, radio: 0.469}
+      - {modelo: "lwcarros:terzo_rueda_del_izq", centro: [0.812, 0.312, 1.188], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:terzo_rueda_del_der", centro: [-0.812, 0.312, 1.188], escala: 0.2083, girar: 180, rueda: delantera, radio: 0.312}
+      - {modelo: "lwcarros:terzo_ruedas_tras", centro: [0.0, 0.344, -1.25], escala: 0.6667, girar: 180, rueda: trasera, radio: 0.344}
+
+# Scoreboard lateral en carreras, Rocket League y el lobby (false = apagado)
+scoreboard: true

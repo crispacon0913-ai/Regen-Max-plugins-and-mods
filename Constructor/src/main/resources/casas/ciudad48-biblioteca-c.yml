@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 25x21x23
+bloques: 2124
+grupo: civico
+descripcion: 'Biblioteca (C): Escalinata, columnas y domo verde'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 2.0, 9.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 2.0, 7.5]
+  yaw: 180.0

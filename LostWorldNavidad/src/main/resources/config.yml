@@ -1,0 +1,16 @@
+# Resource pack de Navidad (LostWorld-Navidad-Pack-X.zip). Subelo a un hosting y pega aqui el enlace DIRECTO de descarga.
+resource-pack:
+  activado: true
+  url: ""          # <-- pega aqui el URL del pack
+  sha1: ""         # opcional (40 caracteres); ayuda a que el cliente no lo descargue de nuevo
+  obligatorio: false
+  mensaje: "§c❄ §aDecoraciones de Navidad. §fAcepta las texturas para verlas."
+
+# Decoracion automatica: en los mundos cuyo nombre empiece por estos prefijos, cada chunk NUEVO puede traer una decoracion
+# puesta sobre la superficie (terreno plano, nunca en agua). lwevento_ = mundos de La lava sube y UHC.
+mapa:
+  activado: false                # desactivado: la decoracion automatica daba lag en los mapas de UHC / La lava sube
+  mundos-prefijo: []
+  probabilidad-por-chunk: 0.05   # 0.05 = una cada ~20 chunks
+  escalas: [1.0, 1.5, 2.0]
+  objetos: []                    # vacio = todos (ver /navidad lista)

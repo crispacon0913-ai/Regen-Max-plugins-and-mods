@@ -1,0 +1,117 @@
+name: LostWorldPractice
+version: '${project.version}'
+main: com.lostworld.practice.PracticePlugin
+api-version: '1.21.10'
+authors: [RegenMaxDev]
+description: Practica PvP de Lost World (colas, kits, parties, arenas, rangos, chat, tab y scoreboard propios).
+softdepend: [Nexo, Multiverse-Core, Multiverse-Inventories, PlaceholderAPI, TAB]
+
+commands:
+  practice:
+    description: Administracion de la practica PvP
+    aliases: [prac]
+    permission: practice.admin
+  duel:
+    description: Retar a un jugador a un duelo
+  party:
+    description: Sistema de parties
+  p:
+    description: Chat de party. /p <mensaje>
+  spectate:
+    description: Ver una partida en curso
+  pvpstats:
+    description: Ver estadisticas y ELO
+    aliases: [elo]
+  elotop:
+    description: Ranking de ELO por kit
+  pvplobby:
+    description: Ir al lobby PvP o abandonar la partida
+    aliases: [pvpspawn]
+  santinator:
+    description: Codigo del streamer Santinator (almas gratis, una vez)
+  salir:
+    description: Salir de la partida si ya te eliminaron (o dejar de espectar) y volver al lobby
+    aliases: [leavematch, salirpartida]
+  leavequeue:
+    description: Salir de la cola de busqueda de partida
+    aliases: [salircola]
+  event:
+    description: Unirte a un evento abierto o gestionarlo
+    aliases: [evento]
+  ffa:
+    description: Arenas FFA siempre abiertas (Crystal, NethPot, UHC). /ffa [arena|salir|stats]
+    aliases: [lwffa]
+  perfil:
+    description: Mi panel (perfil, misiones de trims, tienda de almas, ajustes). /perfil menu = version en cofre
+    aliases: [panel, mipanel, misiones, almas]
+  bienvenida:
+    description: Abre o cierra la pantalla de bienvenida gigante
+    aliases: [menuprincipal, inicio]
+  forja:
+    description: Ir a la forja de armaduras (trims por pieza). Admin - /forja ayuda
+    aliases: [forge, forjas]
+  cartel:
+    description: Carteles fijos con botones (estilo menu principal). /cartel ayuda
+    aliases: [carteles]
+    permission: practice.admin
+  balon:
+    description: Busqueda de balones del lobby (admin). /balon ayuda
+    aliases: [balonadmin]
+    permission: practice.admin
+  balones:
+    description: Tu progreso en la busqueda de balones
+    aliases: [pelotas]
+  rango:
+    description: Rangos y permisos propios (reemplaza a LuckPerms). /rango ayuda
+    aliases: [rangos, rank, ranks]
+    permission: practice.rangos.admin
+  skywars:
+    description: SkyWars (entrar a la cola, estadisticas, top)
+    aliases: [sw]
+
+permissions:
+  practice.admin:
+    description: Administrar arenas, kits y lobby de la practica
+    default: op
+  practice.use:
+    description: Usar la practica PvP
+    default: true
+  practice.events.host:
+    description: Iniciar y detener eventos (/event start, /event stop)
+    default: false
+  practice.trims:
+    description: Usar trims de armadura (base, configurable en config.yml)
+    default: false
+  practice.rangos.admin:
+    description: Administrar rangos y permisos con /rango
+    default: op
+  practice.chat.color:
+    description: Escribir con colores (&a, &l...) en el chat
+    default: op
+  practice.trims.vip:
+    description: Trims de rareza poco comun (retos.yml)
+    default: false
+  practice.trims.leyenda:
+    description: Trims de rareza rara (retos.yml)
+    default: false
+  practice.trims.mitico:
+    description: Trims de rareza epica (retos.yml)
+    default: false
+  practice.almas.vip:
+    description: Multiplicador de almas VIP (retos.yml economia.multiplicadores)
+    default: false
+  practice.almas.mvp:
+    description: Multiplicador de almas MVP
+    default: false
+  practice.almas.elite:
+    description: Multiplicador de almas Elite
+    default: false
+  practice.party.vip:
+    description: Party de tamano VIP (ver config.yml)
+    default: false
+  practice.party.leyenda:
+    description: Party de tamano Leyenda (ver config.yml)
+    default: false
+  practice.party.mitico:
+    description: Party de tamano Mitico (ver config.yml)
+    default: false

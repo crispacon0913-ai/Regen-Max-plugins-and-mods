@@ -1,0 +1,246 @@
+{
+  "gun.p9.shot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/p9_shot1"
+      },
+      {
+        "name": "regenmaxarms:gun/p9_shot2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_shot"
+  },
+  "gun.vx9.shot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/vx9_shot1"
+      },
+      {
+        "name": "regenmaxarms:gun/vx9_shot2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_shot"
+  },
+  "gun.xr4.shot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/xr4_shot1"
+      },
+      {
+        "name": "regenmaxarms:gun/xr4_shot2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_shot"
+  },
+  "gun.k47.shot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/k47_shot1"
+      },
+      {
+        "name": "regenmaxarms:gun/k47_shot2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_shot"
+  },
+  "gun.lm556.shot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/lm556_shot1"
+      },
+      {
+        "name": "regenmaxarms:gun/lm556_shot2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_shot"
+  },
+  "gun.sr338.shot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/sr338_shot1"
+      },
+      {
+        "name": "regenmaxarms:gun/sr338_shot2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_shot"
+  },
+  "gun.s12.shot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/s12_shot1"
+      },
+      {
+        "name": "regenmaxarms:gun/s12_shot2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_shot"
+  },
+  "gun.suppressed": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/suppressed1"
+      },
+      {
+        "name": "regenmaxarms:gun/suppressed2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_suppressed"
+  },
+  "gun.dry_fire": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/dry_fire"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_dry"
+  },
+  "gun.reload_mag": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/reload_mag"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_reload"
+  },
+  "gun.reload_lmg": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/reload_lmg"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_reload"
+  },
+  "gun.reload_shell": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/reload_shell"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_reload"
+  },
+  "gun.bolt": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/bolt"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_bolt"
+  },
+  "gun.pump": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/pump"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_pump"
+  },
+  "gun.fire_mode": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/fire_mode"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_fire_mode"
+  },
+  "gun.attach": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/attach"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_attach"
+  },
+  "gun.impact": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/impact1"
+      },
+      {
+        "name": "regenmaxarms:gun/impact2"
+      },
+      {
+        "name": "regenmaxarms:gun/impact3"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_impact"
+  },
+  "gun.whiz": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/whiz1"
+      },
+      {
+        "name": "regenmaxarms:gun/whiz2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_whiz"
+  },
+  "gun.hitmarker": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/hitmarker"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_hit"
+  },
+  "gun.headshot": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:gun/headshot"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.gun_headshot"
+  },
+  "grenade.pin": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:grenade/pin"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.grenade_pin"
+  },
+  "grenade.bounce": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:grenade/bounce1"
+      },
+      {
+        "name": "regenmaxarms:grenade/bounce2"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.grenade_bounce"
+  },
+  "grenade.flash": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:grenade/flash"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.grenade_flash"
+  },
+  "grenade.smoke": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:grenade/smoke"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.grenade_smoke"
+  },
+  "grenade.frag": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:grenade/frag"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.grenade_frag"
+  },
+  "player.slide": {
+    "sounds": [
+      {
+        "name": "regenmaxarms:player/slide"
+      }
+    ],
+    "subtitle": "subtitles.regenmaxarms.player_slide"
+  }
+}

@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 21x13x18
+bloques: 1588
+grupo: desierto
+descripcion: 'Adobe del desierto (B): Arenisca lisa escalonada con vigas de madera'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

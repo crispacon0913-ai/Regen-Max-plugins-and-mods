@@ -1,0 +1,53 @@
+name: PracticeArenaLite
+version: '${project.version}'
+main: com.lostworld.practicelite.PracticePlugin
+api-version: '1.21'
+authors: [RegenMaxDev]
+description: Practica PvP lista para usar - hasta 7 modos, duelos, ranked con ELO global, party, SkyWars, FFA, arenas que se regeneran, menu principal y forja de trims.
+softdepend: [Multiverse-Core, Multiverse-Inventories, PlaceholderAPI, TAB]
+
+commands:
+  practice:
+    description: Administracion de la practica PvP (/practice pro = version Pro)
+    aliases: [prac]
+  duel:
+    description: Retar a un jugador a un duelo
+  spectate:
+    description: Ver una partida en curso
+  pvpstats:
+    description: Ver estadisticas y ELO
+    aliases: [elo]
+  elotop:
+    description: Top de ELO global
+  pvplobby:
+    description: Ir al lobby PvP o abandonar la partida
+    aliases: [pvpspawn]
+  salir:
+    description: Salir de la partida si ya te eliminaron (o dejar de espectar) y volver al lobby
+    aliases: [leavematch, salirpartida]
+  leavequeue:
+    description: Salir de la cola de busqueda de partida
+    aliases: [salircola]
+  ffa:
+    description: Arena FFA siempre abierta. /ffa [salir|stats]
+  party:
+    description: Party (hasta 6 jugadores)
+  skywars:
+    description: SkyWars (entrar a la cola, estadisticas)
+    aliases: [sw]
+  cosmeticos:
+    description: Abre el menu principal (perfil, armadura y forja)
+    aliases: [cosmetics, trims]
+  menu:
+    description: Menu principal (/menu aqui = admin, guarda el punto del menu)
+    aliases: [bienvenida]
+  forja:
+    description: Forja de trims. /forja [inventario|quitar PIEZA|recompensa]
+
+permissions:
+  practice.admin:
+    description: Administrar arenas, kits y lobby de la practica
+    default: op
+  practice.use:
+    description: Usar la practica PvP
+    default: true

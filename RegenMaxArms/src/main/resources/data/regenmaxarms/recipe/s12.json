@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "regenmaxarms:gun_parts",
+    "T": "minecraft:tripwire_hook",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "PPP",
+    "WT ",
+    "W  "
+  ],
+  "result": {
+    "id": "regenmaxarms:s12",
+    "count": 1
+  }
+}

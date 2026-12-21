@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "regenmaxarms:gun_parts",
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:tripwire_hook",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "PPP",
+    "WTI",
+    "W  "
+  ],
+  "result": {
+    "id": "regenmaxarms:k47",
+    "count": 1
+  }
+}

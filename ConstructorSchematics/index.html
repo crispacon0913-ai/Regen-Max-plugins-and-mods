@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructor de schematics</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<meta name="claude:search" content="Visor 3D de construcciones de Minecraft. Abre archivos .schem y .schematic de WorldEdit, recorre la construcción en 3D con una cámara libre, revisa qué bloques usa y crea construcciones escribiendo código. Exporta el resultado como .schem para pegarlo con WorldEdit. Parecido a un editor de schematics o visor de bloques.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1d21;--panel:#24272d;--line:#353a42;--ink:#eceae4;--mute:#a3a7ae;--acc:#7cc443;--warn:#e7a23b;--sky:#9cc3e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;padding:12px 18px;border-bottom:1px solid var(--line);background:#16181b}
+h1{font:600 30px/1.05 "Pixelify Sans",Rubik,sans-serif;margin:0;color:var(--acc)}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 62px);min-height:560px}
+#view{position:relative;background:var(--sky);overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+#view.drop::after{content:"Suelta el archivo .schem aquí";position:absolute;inset:12px;border:3px dashed #fff;display:grid;place-items:center;color:#fff;font:600 24px Rubik;background:#0006}
+.hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.chip{background:#16181bd9;color:var(--ink);border-radius:8px;padding:7px 11px;font-size:14px}
+#hover{font-family:"JetBrains Mono",monospace;font-size:13px}
+.top{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.top>*{pointer-events:auto}
+#msg:empty{display:none}
+.jarbar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));background:#16181bf2;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px #0007}
+.jarbar[hidden]{display:none}
+.jarbar p{margin:0;font-size:16px}
+.jarbar small{color:var(--mute);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#3a3f48;border:1px solid #4a505a;border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;color:var(--ink);font-size:16px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#14200a;font-weight:600}
+.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+code{overflow-wrap:anywhere}
+#msg{background:#5a2a17e6}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+[role=tablist]{display:flex;border-bottom:1px solid var(--line)}
+[role=tab]{flex:1;background:none;border:0;color:var(--mute);font:500 15px Rubik;padding:13px 6px;cursor:pointer;border-bottom:3px solid transparent;min-height:46px}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.pane{padding:14px 16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.pane[hidden]{display:none}
+h2{font-size:17px;margin:4px 0 0}
+label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:#3a3f48;border:1px solid #4a505a;border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#14200a;font-weight:600}
+button:disabled{opacity:.6}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[role=tab]:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select,input[type=text]{background:#1b1d21;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;min-height:44px}
+textarea{background:#15171a;border:1px solid var(--line);border-radius:8px;padding:10px;font:13.5px/1.5 "JetBrains Mono",monospace;resize:vertical;tab-size:2;white-space:pre;overflow:auto}
+#code{min-height:300px;flex:1}
+#prompt{font:15px/1.4 Rubik;white-space:normal;min-height:64px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>label{flex:1 1 140px}
+#log{font:12.5px/1.45 "JetBrains Mono",monospace;color:var(--mute);white-space:pre-wrap;margin:0;max-height:120px;overflow:auto}
+#log.err{color:#ff9b7a}
+.drop-zone{border:2px dashed #4a505a;border-radius:10px;padding:18px;text-align:center;color:var(--mute)}
+.drop-zone b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:#1b1d21;border-radius:8px;padding:8px 10px}
+.stats span{display:block;font-size:22px;font-weight:600;color:var(--ink)}
+.stats small{color:var(--mute);font-size:13px}
+#rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rule{background:#1b1d21;border-radius:8px;padding:9px 10px;border-left:4px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.rule.ok{border-color:var(--acc)}.rule.warn{border-color:var(--warn)}
+.rule b{font-size:13px;font-weight:500;color:var(--mute)}
+.rule .big{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.rule small{font-size:13px;color:var(--mute)}
+#blist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+#blist li{display:grid;grid-template-columns:14px minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px}
+#blist i{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px #0005}
+#blist .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#blist .bar{height:8px;background:#1b1d21;border-radius:4px;overflow:hidden}
+#blist em{display:block;height:100%;background:var(--acc)}
+#blist .n{color:var(--mute);font-variant-numeric:tabular-nums}
+#blist .more{display:block;color:var(--mute)}
+pre#cmd{background:#15171a;border-radius:8px;padding:10px;margin:0;font:14px "JetBrains Mono",monospace}
+.note{font-size:14px;color:var(--mute);margin:0}
+.note code{color:var(--ink)}
+#xstatus:empty,#dlnote:empty{display:none}
+input[type=range]{width:160px;accent-color:var(--acc)}
+.keys{font-size:13px;color:var(--mute)}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#view{height:58vh;min-height:340px}aside{border-left:0;border-top:1px solid var(--line)}#code{min-height:260px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Constructor de schematics</h1><p>Abre un .schem, recórrelo en 3D o constrúyelo con código y expórtalo para WorldEdit.</p></header>
+<main>
+<section id="view">
+  <div class="top"><span class="chip" id="src">Cargando…</span><span class="chip" id="mode">Colores</span><span class="chip" id="msg"></span></div>
+  <div id="jarbar" class="jarbar"><p id="jarmsg">Para ver los bloques reales (modelos y texturas de Minecraft), elige el .jar de tu juego. Se lee aquí mismo y no se sube a ningún lado.</p>
+    <button class="go" id="autojar" hidden>Usar el .jar de mi Minecraft</button>
+    <div class="row"><label class="go btn">Elegir .jar de Minecraft<input id="jarfile" type="file" accept=".jar,.zip" multiple hidden></label><button id="later">Ahora no</button></div>
+    <small>Está en <code>%APPDATA%\.minecraft\versions\1.21.11\1.21.11.jar</code> (o la versión que uses).</small></div>
+  <div class="hud">
+    <span class="chip"><span id="dims">—</span> · <span id="shown">0</span> bloques dibujados</span>
+    <label class="chip" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)">Corte <input id="cut" type="range" min="0" max="1" value="1"> <span id="cutv">todo</span></label>
+    <label class="chip" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="water" type="checkbox" checked> Agua</label>
+    <button class="chip" id="reset" style="min-height:36px">Centrar</button>
+    <span class="chip" id="hover">Toca un bloque para ver qué es.</span>
+  </div>
+</section>
+<aside>
+  <div role="tablist"><button role="tab" data-t="codigo">Código</button><button role="tab" data-t="archivo">Archivo</button><button role="tab" data-t="analisis">Análisis</button></div>
+  <div class="pane" id="p-codigo">
+    <div class="row">
+      <label>Ejemplos<select id="ex"><option value="">Elegir…</option><option value="plaza">Plaza de spawn orgánica</option><option value="casa">Casa medieval</option><option value="isla">Isla flotante</option><option value="vacio">Plantilla con la API</option></select></label>
+      <button class="go" id="run">Construir</button>
+    </div>
+    <textarea id="code" spellcheck="false" aria-label="Código de la construcción"></textarea>
+    <pre id="log"></pre>
+    <div id="askbox" hidden>
+      <label>Pídele una construcción a Claude<textarea id="prompt" placeholder="Ej.: un lobby de PvP con cuatro portales, temática nether, 60×60"></textarea></label>
+      <div class="row" style="margin-top:8px"><button id="ask">Pedir a Claude</button></div>
+    </div>
+    <p class="keys">Ctrl+Enter construye. En la vista: arrastra para girar, clic derecho o Shift para mover, rueda para acercar, WASD + Q/E para volar.</p>
+  </div>
+  <div class="pane" id="p-archivo" hidden>
+    <h2>Abrir</h2>
+    <button class="go" id="openAki" style="width:100%;margin-bottom:8px">Abrir lobby AkiPvp</button>
+    <div id="mapas"></div>
+    <label class="drop-zone"><b>Elegir archivo</b>o arrástralo sobre la vista 3D<br>.schem (Sponge v2/v3) · .schematic (MCEdit)<input id="file" type="file" accept=".schem,.schematic" hidden></label>
+    <h2>Texturas de Minecraft</h2>
+    <p class="note" id="packst">Sin texturas: se usan colores.</p>
+    <div class="row"><label class="btn">Elegir .jar o resource pack<input id="jarfile2" type="file" accept=".jar,.zip" multiple hidden></label><button id="clearpacks">Quitar</button></div>
+    <label id="verrow" hidden>Versión de Minecraft (leída de tu .minecraft)<select id="mcver"></select></label>
+    <p class="note">El .jar del juego va primero; un resource pack (.zip) se pone encima. La página los recuerda en este navegador.</p>
+    <div id="installrow" class="row" hidden><button id="install">Instalar como app</button><p class="note" style="flex:1 1 200px">Como app de escritorio lee el .jar solo, directo de tu carpeta .minecraft, sin elegir nada.</p></div>
+    <h2>Exportar para WorldEdit</h2>
+    <label>Nombre<input id="fname" type="text" value="construccion" autocomplete="off"></label>
+    <div class="row">
+      <label>Formato<select id="fmt"><option value="2">Sponge v2 (WorldEdit 7.x, el más compatible)</option><option value="3">Sponge v3 (WorldEdit 7.3+)</option></select></label>
+      <label>Versión del juego<select id="dv"><option value="2586">1.16.5</option><option value="2975">1.18.2</option><option value="3337">1.19.4</option><option value="3465">1.20.1</option><option value="3700">1.20.4</option><option value="3955" selected>1.21.1</option><option value="4189">1.21.4</option></select></label>
+    </div>
+    <button class="go" id="export">Descargar .schem (en .zip)</button>
+    <p class="note" id="dlnote"></p>
+    <p class="note" id="xstatus"></p>
+    <p class="note">Descomprime el .zip y pon el <code>.schem</code> en <code>plugins/WorldEdit/schematics/</code> (servidor) o <code>config/worldedit/schematics/</code> (cliente). Luego, en el juego:</p>
+    <div class="row"><pre id="cmd" style="flex:1"></pre><button id="copy">Copiar</button></div>
+    <p class="note">En construcciones hechas con código, el punto (0, 0, 0) queda donde estés parado al pegar. <code>-a</code> no pega el aire.</p>
+  </div>
+  <div class="pane" id="p-analisis" hidden>
+    <div class="stats"><div><span id="total">0</span><small>bloques</small></div><div><span id="types">0</span><small>tipos</small></div><div><span id="dims2">—</span><small>tamaño</small></div></div>
+    <h2>Contra las reglas del estudio</h2>
+    <div id="rules"></div>
+    <h2>Bloques usados</h2>
+    <ul id="blist"></ul>
+  </div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script>
+// ===== Núcleo: NBT, schematics, constructor, colores =====
+const MC = (() => {
+// ---------- NBT ----------
+const td = new TextDecoder(), te = new TextEncoder();
+function readNBT(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let p = 0;
+  const str = () => { const n = dv.getUint16(p); p += 2; const s = td.decode(buf.subarray(p, p + n)); p += n; return s; };
+  function pay(t) {
+    switch (t) {
+      case 1: { const v = dv.getInt8(p); p += 1; return v; }
+      case 2: { const v = dv.getInt16(p); p += 2; return v; }
+      case 3: { const v = dv.getInt32(p); p += 4; return v; }
+      case 4: { const v = dv.getBigInt64(p); p += 8; return v; }
+      case 5: { const v = dv.getFloat32(p); p += 4; return v; }
+      case 6: { const v = dv.getFloat64(p); p += 8; return v; }
+      case 7: { const n = dv.getInt32(p); p += 4; const v = new Int8Array(buf.slice(p, p + n).buffer); p += n; return v; }
+      case 8: return str();
+      case 9: { const et = dv.getUint8(p); p += 1; const n = dv.getInt32(p); p += 4; const items = []; for (let i = 0; i < n; i++) items.push(pay(et)); return { et, items }; }
+      case 10: { const o = {}; for (;;) { const tt = dv.getUint8(p); p += 1; if (!tt) break; const k = str(); o[k] = { t: tt, v: pay(tt) }; } return o; }
+      case 11: { const n = dv.getInt32(p); p += 4; const a = new Int32Array(n); for (let i = 0; i < n; i++) { a[i] = dv.getInt32(p); p += 4; } return a; }
+      case 12: { const n = dv.getInt32(p); p += 4; const a = new BigInt64Array(n); for (let i = 0; i < n; i++) { a[i] = dv.getBigInt64(p); p += 8; } return a; }
+      default: throw new Error('Etiqueta NBT desconocida: ' + t);
+    }
+  }
+  const t = dv.getUint8(p); p += 1;
+  if (t !== 10) throw new Error('El archivo no empieza con un compuesto NBT');
+  const name = str();
+  return { name, t, v: pay(t) };
+}
+class W {
+  constructor() { this.b = new Uint8Array(1 << 16); this.dv = new DataView(this.b.buffer); this.n = 0; }
+  need(k) { if (this.n + k <= this.b.length) return; let m = this.b.length * 2; while (m < this.n + k) m *= 2; const nb = new Uint8Array(m); nb.set(this.b); this.b = nb; this.dv = new DataView(nb.buffer); }
+  u8(v) { this.need(1); this.dv.setUint8(this.n, v); this.n += 1; }
+  i8(v) { this.need(1); this.dv.setInt8(this.n, v); this.n += 1; }
+  i16(v) { this.need(2); this.dv.setInt16(this.n, v); this.n += 2; }
+  u16(v) { this.need(2); this.dv.setUint16(this.n, v); this.n += 2; }
+  i32(v) { this.need(4); this.dv.setInt32(this.n, v); this.n += 4; }
+  i64(v) { this.need(8); this.dv.setBigInt64(this.n, BigInt(v)); this.n += 8; }
+  f32(v) { this.need(4); this.dv.setFloat32(this.n, v); this.n += 4; }
+  f64(v) { this.need(8); this.dv.setFloat64(this.n, v); this.n += 8; }
+  raw(a) { this.need(a.length); this.b.set(a, this.n); this.n += a.length; }
+  str(s) { const e = te.encode(s); this.u16(e.length); this.raw(e); }
+  out() { return this.b.slice(0, this.n); }
+}
+function writeNBT(rootName, comp) {
+  const w = new W();
+  function pay(t, v) {
+    switch (t) {
+      case 1: w.i8(v); break; case 2: w.i16(v); break; case 3: w.i32(v); break; case 4: w.i64(v); break;
+      case 5: w.f32(v); break; case 6: w.f64(v); break;
+      case 7: w.i32(v.length); w.raw(new Uint8Array(v.buffer, v.byteOffset, v.length)); break;
+      case 8: w.str(v); break;
+      case 9: w.u8(v.items.length ? v.et : (v.et || 0)); w.i32(v.items.length); for (const it of v.items) pay(v.et, it); break;
+      case 10: for (const k in v) { const c = v[k]; w.u8(c.t); w.str(k); pay(c.t, c.v); } w.u8(0); break;
+      case 11: w.i32(v.length); for (const x of v) w.i32(x); break;
+      case 12: w.i32(v.length); for (const x of v) w.i64(x); break;
+    }
+  }
+  w.u8(10); w.str(rootName); pay(10, comp);
+  return w.out();
+}
+const N = {
+  byte: v => ({ t: 1, v }), short: v => ({ t: 2, v }), int: v => ({ t: 3, v }), long: v => ({ t: 4, v: BigInt(v) }),
+  str: v => ({ t: 8, v }), bytes: v => ({ t: 7, v }), ints: v => ({ t: 11, v: Int32Array.from(v) }),
+  comp: v => ({ t: 10, v }), list: (et, items) => ({ t: 9, v: { et, items } }),
+};
+
+// ---------- utilidades ----------
+const isGz = b => b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;
+const gunzip = b => (globalThis.pako ? pako.ungzip(b) : null);
+const gzip = b => pako.gzip(b);
+function full(name) { name = String(name).trim().toLowerCase(); if (!name) return 'minecraft:air'; return name.includes(':') ? name : 'minecraft:' + name; }
+function baseName(id) { const i = id.indexOf('['); return (i < 0 ? id : id.slice(0, i)).replace(/^minecraft:/, ''); }
+function states(id) { const m = /\[(.*)\]/.exec(id); const o = {}; if (m) for (const kv of m[1].split(',')) { const [k, v] = kv.split('='); if (k) o[k.trim()] = (v || '').trim(); } return o; }
+const AIR = new Set(['air', 'cave_air', 'void_air', 'structure_void']);
+const isAir = id => AIR.has(baseName(id));
+
+// ---------- Estructura ----------
+// blocks: Uint32Array de índices de paleta, orden x + z*W + y*W*L (igual que Sponge)
+class Structure {
+  constructor(W, H, L, palette, blocks) {
+    this.W = W; this.H = H; this.L = L;
+    this.palette = palette || ['minecraft:air'];
+    this.blocks = blocks || new Uint32Array(W * H * L);
+    this.blockEntities = []; this.dataVersion = null; this.offset = [0, 0, 0]; this.source = 'código';
+  }
+  idx(x, y, z) { return x + z * this.W + y * this.W * this.L; }
+  get(x, y, z) { if (x < 0 || y < 0 || z < 0 || x >= this.W || y >= this.H || z >= this.L) return 'minecraft:air'; return this.palette[this.blocks[this.idx(x, y, z)]]; }
+  counts() {
+    const c = new Map();
+    for (let i = 0; i < this.blocks.length; i++) { const p = this.blocks[i]; c.set(p, (c.get(p) || 0) + 1); }
+    const out = [];
+    for (const [p, n] of c) { const id = this.palette[p]; if (!isAir(id)) out.push([id, n]); }
+    return out.sort((a, b) => b[1] - a[1]);
+  }
+}
+
+// ---------- varint ----------
+function readVarints(bytes, count) {
+  const out = new Uint32Array(count); let p = 0;
+  for (let i = 0; i < count; i++) {
+    let v = 0, s = 0, b;
+    do { if (p >= bytes.length) throw new Error('BlockData más corto de lo esperado'); b = bytes[p++] & 0xff; v |= (b & 0x7f) << s; s += 7; } while (b & 0x80);
+    out[i] = v >>> 0;
+  }
+  return out;
+}
+function writeVarints(arr) {
+  const w = []; for (let i = 0; i < arr.length; i++) { let v = arr[i] >>> 0; while (v & ~0x7f) { w.push((v & 0x7f) | 0x80); v >>>= 7; } w.push(v); }
+  return Int8Array.from(w, x => (x << 24) >> 24);
+}
+
+// ---------- Legacy (MCEdit .schematic, 1.12 y antes) ----------
+const COLORS = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
+const WOODS = ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak'];
+const LEG = 'air stone grass_block dirt cobblestone oak_planks oak_sapling bedrock water water lava lava sand gravel gold_ore iron_ore coal_ore oak_log oak_leaves sponge glass lapis_ore lapis_block dispenser sandstone note_block red_bed powered_rail detector_rail sticky_piston cobweb short_grass dead_bush piston piston_head white_wool moving_piston dandelion poppy brown_mushroom red_mushroom gold_block iron_block smooth_stone smooth_stone_slab bricks tnt bookshelf mossy_cobblestone obsidian torch fire spawner oak_stairs chest redstone_wire diamond_ore diamond_block crafting_table wheat farmland furnace furnace oak_sign oak_door ladder rail cobblestone_stairs oak_wall_sign lever stone_pressure_plate iron_door oak_pressure_plate redstone_ore redstone_ore redstone_torch redstone_torch stone_button snow ice snow_block cactus clay sugar_cane jukebox oak_fence carved_pumpkin netherrack soul_sand glowstone nether_portal jack_o_lantern cake repeater repeater white_stained_glass oak_trapdoor infested_stone stone_bricks brown_mushroom_block red_mushroom_block iron_bars glass_pane melon pumpkin_stem melon_stem vine oak_fence_gate brick_stairs stone_brick_stairs mycelium lily_pad nether_bricks nether_brick_fence nether_brick_stairs nether_wart enchanting_table brewing_stand cauldron end_portal end_portal_frame end_stone dragon_egg redstone_lamp redstone_lamp oak_planks oak_slab cocoa sandstone_stairs emerald_ore ender_chest tripwire_hook tripwire emerald_block spruce_stairs birch_stairs jungle_stairs command_block beacon cobblestone_wall flower_pot carrots potatoes oak_button skeleton_skull anvil trapped_chest light_weighted_pressure_plate heavy_weighted_pressure_plate comparator comparator daylight_detector redstone_block nether_quartz_ore hopper quartz_block quartz_stairs activator_rail dropper white_terracotta white_stained_glass_pane acacia_leaves acacia_log acacia_stairs dark_oak_stairs slime_block barrier iron_trapdoor prismarine sea_lantern hay_block white_carpet terracotta coal_block packed_ice sunflower white_banner white_wall_banner daylight_detector red_sandstone red_sandstone_stairs red_sandstone red_sandstone_slab spruce_fence_gate birch_fence_gate jungle_fence_gate dark_oak_fence_gate acacia_fence_gate spruce_fence birch_fence jungle_fence dark_oak_fence acacia_fence spruce_door birch_door jungle_door acacia_door dark_oak_door end_rod chorus_plant chorus_flower purpur_block purpur_pillar purpur_stairs purpur_block purpur_slab end_stone_bricks beetroots dirt_path end_gateway repeating_command_block chain_command_block frosted_ice magma_block nether_wart_block red_nether_bricks bone_block structure_void observer'.split(' ');
+for (const c of COLORS) LEG.push(c + '_shulker_box');
+for (const c of COLORS) LEG.push((c === 'light_gray' ? 'light_gray' : c) + '_glazed_terracotta');
+LEG.push('white_concrete', 'white_concrete_powder', 'air', 'air', 'structure_block');
+const STAIR_FACING = ['east', 'west', 'south', 'north'];
+function legacyName(id, d) {
+  const n = LEG[id] || 'stone';
+  const col = c => COLORS[d & 15] + '_' + c;
+  switch (id) {
+    case 1: return ['stone', 'granite', 'polished_granite', 'diorite', 'polished_diorite', 'andesite', 'polished_andesite'][d] || 'stone';
+    case 3: return ['dirt', 'coarse_dirt', 'podzol'][d] || 'dirt';
+    case 5: case 125: return (WOODS[d & 7] || 'oak') + '_planks';
+    case 6: return (WOODS[d & 7] || 'oak') + '_sapling';
+    case 17: return WOODS[d & 3] + '_log';
+    case 162: return (WOODS[4 + (d & 1)]) + '_log';
+    case 18: return WOODS[d & 3] + '_leaves';
+    case 161: return WOODS[4 + (d & 1)] + '_leaves';
+    case 12: return d === 1 ? 'red_sand' : 'sand';
+    case 24: return ['sandstone', 'chiseled_sandstone', 'cut_sandstone'][d] || 'sandstone';
+    case 179: return ['red_sandstone', 'chiseled_red_sandstone', 'cut_red_sandstone'][d] || 'red_sandstone';
+    case 31: return d === 2 ? 'fern' : d === 0 ? 'dead_bush' : 'short_grass';
+    case 35: return col('wool');
+    case 38: return ['poppy', 'blue_orchid', 'allium', 'azure_bluet', 'red_tulip', 'orange_tulip', 'white_tulip', 'pink_tulip', 'oxeye_daisy'][d] || 'poppy';
+    case 43: return ['smooth_stone', 'sandstone', 'oak_planks', 'cobblestone', 'bricks', 'stone_bricks', 'nether_bricks', 'quartz_block'][d & 7];
+    case 44: return ['smooth_stone_slab', 'sandstone_slab', 'petrified_oak_slab', 'cobblestone_slab', 'brick_slab', 'stone_brick_slab', 'nether_brick_slab', 'quartz_slab'][d & 7] + (d & 8 ? '[type=top]' : '[type=bottom]');
+    case 126: return (WOODS[d & 7] || 'oak') + '_slab' + (d & 8 ? '[type=top]' : '[type=bottom]');
+    case 182: return 'red_sandstone_slab' + (d & 8 ? '[type=top]' : '[type=bottom]');
+    case 205: return 'purpur_slab' + (d & 8 ? '[type=top]' : '[type=bottom]');
+    case 95: return col('stained_glass');
+    case 160: return col('stained_glass_pane');
+    case 159: return col('terracotta');
+    case 171: return col('carpet');
+    case 251: return col('concrete');
+    case 252: return col('concrete_powder');
+    case 97: return ['infested_stone', 'infested_cobblestone', 'infested_stone_bricks', 'infested_mossy_stone_bricks', 'infested_cracked_stone_bricks', 'infested_chiseled_stone_bricks'][d] || 'infested_stone';
+    case 98: return ['stone_bricks', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks'][d] || 'stone_bricks';
+    case 139: return d === 1 ? 'mossy_cobblestone_wall' : 'cobblestone_wall';
+    case 155: return ['quartz_block', 'chiseled_quartz_block', 'quartz_pillar'][d] || 'quartz_block';
+    case 168: return ['prismarine', 'prismarine_bricks', 'dark_prismarine'][d] || 'prismarine';
+    case 19: return d === 1 ? 'wet_sponge' : 'sponge';
+    case 175: return ['sunflower', 'lilac', 'tall_grass', 'large_fern', 'rose_bush', 'peony'][d & 7] || 'sunflower';
+    case 53: case 67: case 108: case 109: case 114: case 128: case 134: case 135: case 136: case 156: case 163: case 164: case 180: case 203:
+      return n + `[facing=${STAIR_FACING[d & 3]},half=${d & 4 ? 'top' : 'bottom'}]`;
+  }
+  return n;
+}
+
+// ---------- Lectura ----------
+function parse(bytes) {
+  if (isGz(bytes)) { const u = gunzip(bytes); if (!u) throw new Error('Falta el descompresor gzip'); bytes = u; }
+  const root = readNBT(bytes);
+  let c = root.v;
+  if (c.Schematic && c.Schematic.t === 10) c = c.Schematic.v;
+  if (c.Regions) throw new Error('Esto parece un archivo de Litematica (.litematic). Por ahora el visor lee .schem y .schematic.');
+  const u16 = k => (c[k] ? c[k].v & 0xffff : 0);
+  const W = u16('Width'), H = u16('Height'), L = u16('Length');
+  if (!W || !H || !L) throw new Error('No encontré Width/Height/Length en el archivo');
+  const vol = W * H * L;
+  let s;
+  if (c.Blocks && c.Blocks.t === 10) {
+    const b = c.Blocks.v; s = fromPalette(W, H, L, b.Palette.v, b.Data.v);
+    s.format = 'Sponge v3';
+    if (b.BlockEntities) s.blockEntities = b.BlockEntities.v.items.map(e => v3toV2Entity(e));
+  } else if (c.Palette && c.BlockData) {
+    s = fromPalette(W, H, L, c.Palette.v, c.BlockData.v);
+    s.format = 'Sponge v' + (c.Version ? c.Version.v : 2);
+    const be = c.BlockEntities || c.TileEntities; if (be) s.blockEntities = be.v.items;
+  } else if (c.Blocks && c.Blocks.t === 7) {
+    const ids = c.Blocks.v, data = c.Data ? c.Data.v : new Int8Array(vol), add = c.AddBlocks ? c.AddBlocks.v : null;
+    const pal = [], map = new Map(), blocks = new Uint32Array(vol);
+    for (let i = 0; i < vol; i++) {
+      let id = ids[i] & 0xff;
+      if (add) { const a = add[i >> 1] & 0xff; id |= ((i & 1) ? (a & 0x0f) : (a >> 4)) << 8; }
+      const d = data[i] & 0x0f, key = id * 16 + d;
+      let p = map.get(key);
+      if (p === undefined) { p = pal.length; pal.push(full(legacyName(id, d))); map.set(key, p); }
+      blocks[i] = p;
+    }
+    s = new Structure(W, H, L, pal, blocks);
+    s.format = 'MCEdit (.schematic, legado)';
+  } else throw new Error('Formato no reconocido');
+  if (c.DataVersion) s.dataVersion = c.DataVersion.v;
+  // s.offset = vector desde el origen de pegado hasta la esquina mínima (convención de WorldEdit)
+  const md = c.Metadata ? c.Metadata.v : c;
+  if (md.WEOffsetX) s.offset = [md.WEOffsetX.v, md.WEOffsetY.v, md.WEOffsetZ.v];
+  else if (s.format === 'Sponge v3' && c.Offset && c.Offset.t === 11) s.offset = Array.from(c.Offset.v);
+  else s.offset = [0, 0, 0];
+  return s;
+}
+function fromPalette(W, H, L, palComp, data) {
+  const pal = []; for (const k in palComp) pal[palComp[k].v] = k;
+  for (let i = 0; i < pal.length; i++) if (pal[i] === undefined) pal[i] = 'minecraft:air';
+  const blocks = readVarints(data, W * H * L);
+  return new Structure(W, H, L, pal, blocks);
+}
+function v3toV2Entity(e) {
+  const o = {}; for (const k in e) if (k !== 'Data') o[k] = e[k];
+  if (e.Data && e.Data.t === 10) for (const k in e.Data.v) if (!(k in o)) o[k] = e.Data.v[k];
+  return o;
+}
+function v2toV3Entity(e) {
+  const o = {}, d = {};
+  for (const k in e) { if (k === 'Pos' || k === 'Id') o[k] = e[k]; else d[k] = e[k]; }
+  if (!o.Id && d.id) o.Id = d.id;
+  delete d.id; o.Data = N.comp(d); return o;
+}
+
+// ---------- Escritura (Sponge v2 / v3) ----------
+function compact(s) {
+  // quita entradas de paleta sin uso y fuerza air en índice 0
+  const used = new Uint8Array(s.palette.length); for (let i = 0; i < s.blocks.length; i++) used[s.blocks[i]] = 1;
+  const remap = new Int32Array(s.palette.length).fill(-1), pal = ['minecraft:air'], seen = new Map([['minecraft:air', 0]]);
+  for (let p = 0; p < s.palette.length; p++) {
+    if (!used[p]) continue; let id = s.palette[p]; if (isAir(id) && baseName(id) === 'air') id = 'minecraft:air';
+    let q = seen.get(id); if (q === undefined) { q = pal.length; pal.push(id); seen.set(id, q); } remap[p] = q;
+  }
+  const blocks = new Uint32Array(s.blocks.length); for (let i = 0; i < blocks.length; i++) blocks[i] = remap[s.blocks[i]];
+  return { pal, blocks };
+}
+function exportSchem(s, { version = 2, dataVersion = 3955, offset } = {}) {
+  const { pal, blocks } = compact(s);
+  const palC = {}; pal.forEach((id, i) => (palC[id] = N.int(i)));
+  const data = N.bytes(writeVarints(blocks));
+  const off = N.ints(offset || s.offset || [0, 0, 0]);  // v2: Offset = min (aquí relativo) + WEOffset; v3: Offset = min - origen
+  let root;
+  const o = offset || s.offset || [0, 0, 0];
+  const meta = N.comp({ Name: N.str(s.name || 'construccion'), Author: N.str('Constructor schematics'), Date: N.long(Date.now()),
+    WEOffsetX: N.int(o[0]), WEOffsetY: N.int(o[1]), WEOffsetZ: N.int(o[2]) });
+  if (version === 3) {
+    const be = s.blockEntities.map(e => v2toV3Entity(e));
+    const inner = {
+      Version: N.int(3), DataVersion: N.int(dataVersion), Metadata: meta,
+      Width: N.short(s.W), Height: N.short(s.H), Length: N.short(s.L), Offset: off,
+      Blocks: N.comp({ Palette: N.comp(palC), Data: data, BlockEntities: N.list(10, be) }),
+    };
+    root = writeNBT('', { Schematic: N.comp(inner) });
+  } else {
+    root = writeNBT('Schematic', {
+      Version: N.int(2), DataVersion: N.int(dataVersion), Metadata: meta,
+      Width: N.short(s.W), Height: N.short(s.H), Length: N.short(s.L), Offset: off,
+      PaletteMax: N.int(pal.length), Palette: N.comp(palC), BlockData: data,
+      BlockEntities: N.list(10, s.blockEntities),
+    });
+  }
+  return gzip(root);
+}
+
+// ---------- ZIP (sin compresión) para poder descargar el .schem ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(a) { let c = 0xffffffff; for (let i = 0; i < a.length; i++) c = CRC[(c ^ a[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(files) {
+  const parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const name = te.encode(f.name), d = f.data, crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + d.length;
+  }
+  const cenSize = cen.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cenSize, true); e.setUint32(16, off, true);
+  const all = [...parts, ...cen, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+  let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+
+// ---------- Constructor por código ----------
+function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function makeBuilder(seed = 1) {
+  const m = new Map(); let R = rng(seed);
+  const K = (x, y, z) => ((x + 1024) * 2048 + (y + 1024)) * 2048 + (z + 1024);
+  const hashN = (x, z, s) => { let h = Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(s | 0, 982451653); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function noise(x, z, scale = 8, s = 0) {
+    x /= scale; z /= scale; const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+    const f = t => t * t * (3 - 2 * t), u = f(xf), v = f(zf);
+    const a = hashN(xi, zi, s), b = hashN(xi + 1, zi, s), c = hashN(xi, zi + 1, s), d = hashN(xi + 1, zi + 1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function resolve(b, x, y, z) {
+    if (typeof b === 'function') return resolve(b(x, y, z), x, y, z);
+    if (Array.isArray(b)) return resolve(b[Math.floor(R() * b.length)], x, y, z);
+    return b == null ? null : full(b);
+  }
+  function set(x, y, z, b) {
+    x = Math.round(x); y = Math.round(y); z = Math.round(z);
+    if (x < -1024 || x > 1023 || y < -1024 || y > 1023 || z < -1024 || z > 1023) throw new Error(`Coordenada fuera de rango (${x},${y},${z}); usa -1024..1023`);
+    const id = resolve(b, x, y, z); if (id == null) return;
+    if (baseName(id) === 'air') m.delete(K(x, y, z)); else m.set(K(x, y, z), id);
+  }
+  const rangeO = (a, b) => [Math.min(a, b), Math.max(a, b)];
+  function fill(x1, y1, z1, x2, y2, z2, b) {
+    const [ax, bx] = rangeO(x1, x2), [ay, by] = rangeO(y1, y2), [az, bz] = rangeO(z1, z2);
+    for (let y = ay; y <= by; y++) for (let z = az; z <= bz; z++) for (let x = ax; x <= bx; x++) set(x, y, z, b);
+  }
+  function walls(x1, y1, z1, x2, y2, z2, b) {
+    const [ax, bx] = rangeO(x1, x2), [ay, by] = rangeO(y1, y2), [az, bz] = rangeO(z1, z2);
+    for (let y = ay; y <= by; y++) for (let z = az; z <= bz; z++) for (let x = ax; x <= bx; x++) if (x === ax || x === bx || z === az || z === bz) set(x, y, z, b);
+  }
+  function hollow(x1, y1, z1, x2, y2, z2, b) {
+    const [ax, bx] = rangeO(x1, x2), [ay, by] = rangeO(y1, y2), [az, bz] = rangeO(z1, z2);
+    for (let y = ay; y <= by; y++) for (let z = az; z <= bz; z++) for (let x = ax; x <= bx; x++) if (x === ax || x === bx || z === az || z === bz || y === ay || y === by) set(x, y, z, b); else set(x, y, z, 'air');
+  }
+  function sphere(cx, cy, cz, r, b, o = {}) {
+    const ry = o.ry || r, R2 = r + 0.5;
+    for (let y = -Math.ceil(ry); y <= Math.ceil(ry); y++) for (let z = -Math.ceil(r); z <= Math.ceil(r); z++) for (let x = -Math.ceil(r); x <= Math.ceil(r); x++) {
+      const d = Math.sqrt((x / R2) ** 2 + (y / (ry + 0.5)) ** 2 + (z / R2) ** 2);
+      if (d > 1) continue; if (o.hollow && d < 1 - 1.5 / R2) continue; if (o.half && y < 0) continue;
+      set(cx + x, cy + y, cz + z, b);
+    }
+  }
+  function cylinder(cx, cy, cz, r, h, b, o = {}) {
+    for (let y = 0; y < h; y++) for (let z = -Math.ceil(r); z <= Math.ceil(r); z++) for (let x = -Math.ceil(r); x <= Math.ceil(r); x++) {
+      const d = Math.sqrt(x * x + z * z); if (d > r + 0.4) continue; if (o.hollow && d < r - 0.6) continue;
+      set(cx + x, cy + y, cz + z, b);
+    }
+  }
+  function line(x1, y1, z1, x2, y2, z2, b) {
+    const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), Math.abs(z2 - z1), 1);
+    for (let i = 0; i <= n; i++) set(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, z1 + (z2 - z1) * i / n, b);
+  }
+  function get(x, y, z) { return m.get(K(Math.round(x), Math.round(y), Math.round(z))) || 'minecraft:air'; }
+  function replace(from, to) { const f = full(from); for (const [k, id] of m) if (id === f || baseName(id) === baseName(f) && !from.includes('[')) { const z = k % 2048 - 1024, y = Math.floor(k / 2048) % 2048 - 1024, x = Math.floor(k / 2048 / 2048) - 1024; set(x, y, z, to); } }
+  function mix(list) { // [['stone',5],['andesite',3]] o {stone:5, andesite:3}
+    const arr = Array.isArray(list) ? list : Object.entries(list); const tot = arr.reduce((a, e) => a + e[1], 0);
+    return () => { let r = R() * tot; for (const [b, w] of arr) { if ((r -= w) <= 0) return b; } return arr[arr.length - 1][0]; };
+  }
+  function top(x, z) { for (let y = 1023; y >= -1024; y--) if (m.has(K(x, y, z))) return y; return null; }
+  function toStructure() {
+    if (!m.size) return new Structure(1, 1, 1);
+    let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; const pts = [];
+    for (const [k, id] of m) { const z = k % 2048 - 1024, y = Math.floor(k / 2048) % 2048 - 1024, x = Math.floor(k / 4194304) - 1024; pts.push([x, y, z, id]); mn = [Math.min(mn[0], x), Math.min(mn[1], y), Math.min(mn[2], z)]; mx = [Math.max(mx[0], x), Math.max(mx[1], y), Math.max(mx[2], z)]; }
+    const W = mx[0] - mn[0] + 1, H = mx[1] - mn[1] + 1, L = mx[2] - mn[2] + 1;
+    if (W > 4096 || H > 4096 || L > 4096 || W * H * L > 64e6) throw new Error(`Demasiado grande: ${W}×${H}×${L}`);
+    const pal = ['minecraft:air'], pm = new Map([['minecraft:air', 0]]), s = new Structure(W, H, L, pal);
+    for (const [x, y, z, id] of pts) { let p = pm.get(id); if (p === undefined) { p = pal.length; pal.push(id); pm.set(id, p); } s.blocks[s.idx(x - mn[0], y - mn[1], z - mn[2])] = p; }
+    s.offset = mn; s.origin = mn; return s;
+  }
+  const api = {
+    set, setBlock: set, fill, walls, hollow, sphere, cylinder, line, get, replace, mix, noise, top,
+    rand: () => R(), randInt: (a, b) => a + Math.floor(R() * (b - a + 1)), pick: a => a[Math.floor(R() * a.length)],
+    seed: n => { R = rng(n); }, clear: () => m.clear(), count: () => m.size,
+  };
+  return { api, toStructure };
+}
+function runCode(code, seed = 1, log = () => {}) {
+  const b = makeBuilder(seed);
+  const names = Object.keys(b.api);
+  const fn = new Function(...names, 'log', '"use strict";\n' + code);
+  fn(...names.map(n => b.api[n]), log);
+  return b.toStructure();
+}
+
+// ---------- Análisis (métricas del estudio) ----------
+function analyze(s) {
+  const counts = s.counts(); const total = counts.reduce((a, c) => a + c[1], 0);
+  // simetría espejo X y Z sobre bloques no-aire
+  let sx = 0, sz = 0;
+  for (let y = 0; y < s.H; y++) for (let z = 0; z < s.L; z++) for (let x = 0; x < s.W; x++) {
+    const p = s.blocks[s.idx(x, y, z)]; if (isAir(s.palette[p])) continue;
+    if (baseName(s.palette[s.blocks[s.idx(s.W - 1 - x, y, z)]]) === baseName(s.palette[p])) sx++;
+    if (baseName(s.palette[s.blocks[s.idx(x, y, s.L - 1 - z)]]) === baseName(s.palette[p])) sz++;
+  }
+  // superficie: bloque más alto de cada columna; variedad por celdas 8x8
+  const surf = new Array(s.W * s.L);
+  for (let z = 0; z < s.L; z++) for (let x = 0; x < s.W; x++) { for (let y = s.H - 1; y >= 0; y--) { const id = s.palette[s.blocks[s.idx(x, y, z)]]; if (!isAir(id)) { surf[x + z * s.W] = baseName(id); break; } } }
+  let cells = 0, varSum = 0;
+  for (let cz = 0; cz < s.L; cz += 8) for (let cx = 0; cx < s.W; cx += 8) {
+    const set = new Set(); for (let z = cz; z < Math.min(cz + 8, s.L); z++) for (let x = cx; x < Math.min(cx + 8, s.W); x++) if (surf[x + z * s.W]) set.add(surf[x + z * s.W]);
+    if (set.size) { cells++; varSum += set.size; }
+  }
+  const surfCount = new Map(); let sTot = 0; for (const b of surf) if (b) { surfCount.set(b, (surfCount.get(b) || 0) + 1); sTot++; }
+  const surfTop = Math.max(0, ...surfCount.values());
+  return {
+    total, counts, types: counts.length,
+    symX: total ? sx / total : 0, symZ: total ? sz / total : 0,
+    variety8: cells ? varSum / cells : 0,
+    surfaceMix: sTot ? 1 - surfTop / sTot : 0,
+    dominant: counts[0] ? [counts[0][0], counts[0][1] / total] : null,
+  };
+}
+
+return { readNBT, writeNBT, N, parse, exportSchem, zip, crc32, runCode, analyze, Structure, baseName, states, isAir, full, legacyName, COLORS, WOODS };
+})();
+if (typeof module !== 'undefined') module.exports = MC;
+</script>
+<script>
+// ===== Recursos reales de Minecraft leídos del .jar del usuario (o resource packs) =====
+const Res = (() => {
+const td = new TextDecoder();
+let bs = new Map(), models = new Map(), texFiles = new Map(), ready = false, atlas = null, tile = 16, texUV = new Map(), version = '';
+const modelCache = new Map(), bakeCache = new Map();
+let lastSubset = null;
+const norm = n => { n = String(n).replace(/^minecraft:/, ''); return n; };
+function ingest(buf, label) {
+  const files = fflate.unzipSync(buf, { filter: f => f.name.startsWith('assets/minecraft/') && (f.name.startsWith('assets/minecraft/blockstates/') || f.name.startsWith('assets/minecraft/models/block/') || (f.name.startsWith('assets/minecraft/textures/block/') && f.name.endsWith('.png')) || f.name.startsWith('assets/minecraft/textures/entity/chest/')) || f.name === 'version.json' || f.name === 'pack.mcmeta' });
+  let n = 0; lastSubset = files;
+  for (const name in files) {
+    const d = files[name];
+    if (name === 'version.json') { try { version = JSON.parse(td.decode(d)).name || version; } catch {} continue; }
+    if (name === 'pack.mcmeta') continue;
+    const rel = name.slice('assets/minecraft/'.length);
+    try {
+      if (rel.startsWith('blockstates/')) { bs.set(rel.slice(12, -5), JSON.parse(td.decode(d))); n++; }
+      else if (rel.startsWith('models/')) { models.set(rel.slice(7, -5), JSON.parse(td.decode(d))); n++; }
+      else if (rel.startsWith('textures/')) { texFiles.set(rel.slice(9, -4), d); n++; }
+    } catch (e) { /* json raro: se ignora */ }
+  }
+  return n;
+}
+async function build(onProgress) {
+  // atlas con todas las texturas de bloque (primer cuadro de las animadas)
+  const names = [...texFiles.keys()].sort();
+  const imgs = [];
+  let i = 0;
+  for (const n of names) {
+    try { const bmp = await createImageBitmap(new Blob([texFiles.get(n)], { type: 'image/png' })); imgs.push([n, bmp]); } catch {}
+    if (++i % 100 === 0) onProgress && onProgress(`Texturas ${i}/${names.length}`);
+  }
+  const ws = {}; for (const [, b] of imgs) ws[b.width] = (ws[b.width] || 0) + 1;
+  tile = Math.min(64, +Object.entries(ws).sort((a, b) => b[1] - a[1])[0][0] || 16);
+  const count = imgs.length + 1, cols = Math.ceil(Math.sqrt(count));
+  const c = document.createElement('canvas'); c.width = c.height = cols * tile;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false;
+  texUV.clear();
+  const put = (k, idx, draw) => {
+    const x = (idx % cols) * tile, y = Math.floor(idx / cols) * tile; draw(x, y);
+    const px = g.getImageData(x, y, tile, tile).data; let cut = false, blend = false;
+    for (let j = 3; j < px.length; j += 4) { const a = px[j]; if (a === 0) cut = true; else if (a < 250) blend = true; }
+    texUV.set(k, { u0: (x + 0.01) / c.width, v0: (y + 0.01) / c.height, s: (tile - 0.02) / c.width, mode: blend ? 2 : cut ? 1 : 0 });
+  };
+  put('#white', 0, (x, y) => { g.fillStyle = '#fff'; g.fillRect(x, y, tile, tile); });
+  imgs.forEach(([n, b], k) => put(n, k + 1, (x, y) => { const s = Math.min(b.width, b.height); g.drawImage(b, 0, 0, s, s, x, y, tile, tile); b.close && b.close(); }));
+  atlas = c; modelCache.clear(); bakeCache.clear(); ready = true;
+  return { textures: imgs.length, blockstates: bs.size, models: models.size, version };
+}
+function reset() { bs = new Map(); models = new Map(); texFiles = new Map(); ready = false; version = ''; modelCache.clear(); bakeCache.clear(); }
+
+// ---------- modelos ----------
+function getModel(name) {
+  name = norm(name); if (!name.includes('/')) name = 'block/' + name;
+  if (modelCache.has(name)) return modelCache.get(name);
+  const j = models.get(name); let m = null;
+  if (j) {
+    const p = j.parent ? getModel(j.parent) : null;
+    m = { textures: { ...(p ? p.textures : {}), ...(j.textures || {}) }, elements: j.elements || (p ? p.elements : null) || [], ao: j.ambientocclusion ?? (p ? p.ao : true) };
+  }
+  modelCache.set(name, m); return m;
+}
+const spr = r => (r && typeof r === 'object' ? r.sprite : r); // 26.x: {sprite, force_translucent}
+function resolveTex(t, ref) {
+  ref = spr(ref);
+  for (let i = 0; i < 12 && typeof ref === 'string' && ref.startsWith('#'); i++) ref = spr(t[ref.slice(1)]);
+  if (typeof ref !== 'string') return null;
+  if (!ref) return null; ref = norm(ref); return texUV.has(ref) ? ref : null;
+}
+const DIRS = { down: [0, -1, 0], up: [0, 1, 0], north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0] };
+const SHADE = { up: 1, down: 0.5, north: 0.8, south: 0.8, west: 0.6, east: 0.6 };
+function corners(f, t, d) {
+  const [x0, y0, z0] = f, [x1, y1, z1] = t;
+  switch (d) {
+    case 'north': return [[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]];
+    case 'south': return [[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]];
+    case 'west': return [[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]];
+    case 'east': return [[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]];
+    case 'up': return [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
+    case 'down': return [[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]];
+  }
+}
+function defUV(f, t, d) {
+  const [x0, y0, z0] = f.map(v => v * 16), [x1, y1, z1] = t.map(v => v * 16);
+  switch (d) {
+    case 'north': return [16 - x1, 16 - y1, 16 - x0, 16 - y0];
+    case 'south': return [x0, 16 - y1, x1, 16 - y0];
+    case 'west': return [z0, 16 - y1, z1, 16 - y0];
+    case 'east': return [16 - z1, 16 - y1, 16 - z0, 16 - y0];
+    case 'up': return [x0, z0, x1, z1];
+    case 'down': return [x0, 16 - z1, x1, 16 - z0];
+  }
+}
+function rotAxis(p, axis, deg, o) {
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = p[0] - o[0], y = p[1] - o[1], z = p[2] - o[2];
+  if (axis === 'y') return [x * c + z * s + o[0], y + o[1], -x * s + z * c + o[2]];
+  if (axis === 'x') return [x + o[0], y * c - z * s + o[1], y * s + z * c + o[2]];
+  return [x * c - y * s + o[0], x * s + y * c + o[1], z + o[2]];
+}
+// rotación del blockstate: x primero, luego y (y=90: norte -> este)
+function rotModel(p, rx, ry) {
+  let [x, y, z] = [p[0] - 0.5, p[1] - 0.5, p[2] - 0.5];
+  if (rx) { const a = rx * Math.PI / 180, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); [y, z] = [y * c + z * s, -y * s + z * c]; }
+  if (ry) { const a = ry * Math.PI / 180, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); [x, z] = [x * c - z * s, x * s + z * c]; }
+  return [x + 0.5, y + 0.5, z + 0.5];
+}
+function rotDir(d, rx, ry) { const v = rotModel([DIRS[d][0] + 0.5, DIRS[d][1] + 0.5, DIRS[d][2] + 0.5], rx, ry).map(q => Math.round(q - 0.5)); return Object.keys(DIRS).find(k => DIRS[k][0] === v[0] && DIRS[k][1] === v[1] && DIRS[k][2] === v[2]); }
+
+// Convierte (modelo, x, y) en una lista de caras listas para dibujar
+function bakeModel(ref) {
+  const m = getModel(ref.model); if (!m) return null;
+  const rx = ref.x || 0, ry = ref.y || 0, out = [];
+  for (const el of m.elements) {
+    const f = el.from.map(v => v / 16), t = el.to.map(v => v / 16), r = el.rotation;
+    for (const d in el.faces || {}) {
+      const fc = el.faces[d], tex = resolveTex(m.textures, fc.texture); if (!tex) continue;
+      const tu = texUV.get(tex), uv = fc.uv || defUV(f, t, d);
+      const uvc = [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]];
+      const k = ((fc.rotation || 0) / 90) & 3;
+      let pos = corners(f, t, d);
+      if (r && r.angle) {
+        const o = r.origin.map(v => v / 16);
+        pos = pos.map(p => rotAxis(p, r.axis, r.angle, o));
+        if (r.rescale) { const sc = 1 / Math.cos(Math.abs(r.angle) * Math.PI / 180); pos = pos.map(p => p.map((v, i) => ('xyz'[i] === r.axis ? v : o[i] + (v - o[i]) * sc))); }
+      }
+      pos = pos.map(p => rotModel(p, rx, ry));
+      const uvs = [0, 1, 2, 3].map(i => { const q = uvc[(i - k + 4) & 3]; return [tu.u0 + q[0] / 16 * tu.s, tu.v0 + q[1] / 16 * tu.s]; });
+      const dir = rotDir(d, rx, ry), cull = fc.cullface ? rotDir(fc.cullface === 'bottom' ? 'down' : fc.cullface, rx, ry) : null;
+      // ¿la cara está pegada al borde del bloque? (para oclusión ambiental)
+      const n = DIRS[dir], axis = n[0] ? 0 : n[1] ? 1 : 2, edge = n[axis] > 0 ? 1 : 0;
+      const onEdge = !(r && r.angle) && pos.every(p => Math.abs(p[axis] - edge) < 1e-4);
+      out.push({ pos, uvs, dir, cull, tint: fc.tintindex != null && fc.tintindex >= 0, mode: tu.mode, shade: el.shade !== false, ao: m.ao !== false && onEdge,
+        cover: onEdge && pos.every(p => p.every((v, i) => i === axis || Math.abs(v) < 1e-4 || Math.abs(v - 1) < 1e-4)) });
+      out[out.length - 1].full = out[out.length - 1].cover && tu.mode === 0;
+    }
+  }
+  return out;
+}
+
+// ---------- blockstates ----------
+const DEF = { axis: ['y'], half: ['bottom', 'lower'], type: ['bottom', 'single'], facing: ['north', 'down'], shape: ['straight', 'north_south'], face: ['floor', 'wall'], part: ['foot', 'base'], snowy: ['false'], waterlogged: ['false'], lit: ['false'], open: ['false'], powered: ['false'], hanging: ['false'], attachment: ['floor'], hinge: ['left'], in_wall: ['false'], up: ['true'], north: ['false', 'none'], south: ['false', 'none'], east: ['false', 'none'], west: ['false', 'none'] };
+function parseKey(k) { const o = {}; if (k) for (const kv of k.split(',')) { const [a, b] = kv.split('='); o[a] = b; } return o; }
+function pickVariant(variants, st) {
+  let best = null, bs_ = -1;
+  for (const k in variants) {
+    const kv = parseKey(k); let score = 0, ok = true;
+    for (const p in kv) {
+      if (p in st) { if (st[p] === kv[p]) score += 10; else { ok = false; break; } }
+      else if (DEF[p] && DEF[p].includes(kv[p])) score += 1;
+      else if (/^\d+$/.test(kv[p]) && +kv[p] === 0) score += 1;
+    }
+    if (ok && score > bs_) { bs_ = score; best = variants[k]; }
+  }
+  return best;
+}
+function matchWhen(w, st) {
+  if (!w) return true;
+  if (w.OR) return w.OR.some(x => matchWhen(x, st));
+  if (w.AND) return w.AND.every(x => matchWhen(x, st));
+  for (const k in w) { const opts = String(w[k]).split('|'); if (!opts.includes(st[k] ?? '')) return false; }
+  return true;
+}
+const ALIAS = { grass: 'short_grass', short_grass: 'grass', dirt_path: 'grass_path', grass_path: 'dirt_path', chain: 'iron_chain', iron_chain: 'chain' };
+// Devuelve { variants: [[caras...], ...] , occ, fluid, missing }
+function bake(id) {
+  if (bakeCache.has(id)) return bakeCache.get(id);
+  let b = MC.baseName(id); const st = MC.states(id);
+  let j = bs.get(b); if (!j && ALIAS[b] && bs.get(ALIAS[b])) { b = ALIAS[b]; j = bs.get(b); }
+  let res = { variants: [], occ: false, fluid: null, missing: !j, water: st.waterlogged === 'true', b };
+  if (b === 'water' || b === 'bubble_column') res.fluid = 'water';
+  if (b === 'lava') res.fluid = 'lava';
+  if (b === 'seagrass' || b === 'tall_seagrass' || b === 'kelp' || b === 'kelp_plant' || b === 'bubble_column') res.water = true;
+  if (j && !res.fluid) {
+    let lists = [];
+    if (j.variants) { const v = pickVariant(j.variants, st); if (v) lists = [Array.isArray(v) ? v : [v]]; }
+    else if (j.multipart) {
+      // cada parte puede ser una lista con peso: se toma la primera para que el resultado sea estable
+      const parts = j.multipart.filter(p => matchWhen(p.when, st)).map(p => (Array.isArray(p.apply) ? p.apply[0] : p.apply));
+      lists = [[{ __multi: parts }]];
+    }
+    const vs = [];
+    for (const opts of lists) for (const ref of opts) {
+      if (ref.__multi) { let q = []; for (const r of ref.__multi) q = q.concat(bakeModel(r) || []); vs.push(q); }
+      else vs.push(bakeModel(ref) || []);
+    }
+    res.variants = vs.filter(v => v.length);
+    // modelos sin geometría (cofres, camas, carteles…): caja con la textura de partícula
+    if (!res.variants.length) {
+      const ref = (j.variants ? Object.values(j.variants)[0] : null); const r0 = Array.isArray(ref) ? ref[0] : ref;
+      const m = r0 && getModel(r0.model); const tex = m && resolveTex(m.textures, m.textures.particle);
+      if (tex) res.variants = [boxes(tex, FALLBACK(b, st))];
+      else res.missing = true;
+    }
+    const v0 = res.variants[0] || [];
+    const sides = new Set(v0.filter(q => q.full).map(q => q.dir));
+    res.occ = sides.size === 6;
+    res.mode = Math.max(0, ...v0.map(q => q.mode));
+  }
+  res.tint = tintFor(b, st);
+  bakeCache.set(id, res); return res;
+}
+function boxes(tex, list) {
+  const tu = texUV.get(tex), out = [];
+  for (const bx of list) {
+    const f = bx.slice(0, 3), t = bx.slice(3);
+    for (const d in DIRS) {
+      const uv = defUV(f, t, d), uvc = [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]];
+      out.push({ pos: corners(f, t, d), uvs: uvc.map(q => [tu.u0 + q[0] / 16 * tu.s, tu.v0 + q[1] / 16 * tu.s]), dir: d, cull: null, tint: false, mode: tu.mode, shade: true, ao: false, full: false, cover: false });
+    }
+  }
+  return out;
+}
+let FALLBACK = () => [[0, 0, 0, 1, 1, 1]];
+const GRASS = [0x91 / 255, 0xbd / 255, 0x59 / 255], FOLIAGE = [0x77 / 255, 0xab / 255, 0x2f / 255], hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
+function tintFor(b, st) {
+  if (b === 'birch_leaves') return hex(0x80a755);
+  if (b === 'spruce_leaves') return hex(0x619961);
+  if (b === 'mangrove_leaves') return hex(0x8db127);
+  if (/leaves|vine$/.test(b)) return FOLIAGE;
+  if (b === 'lily_pad') return hex(0x208030);
+  if (b === 'redstone_wire') { const p = +st.power || 0; return [0.3 + p / 15 * 0.7, p ? 0.03 : 0, 0]; }
+  if (/stem/.test(b) && /melon|pumpkin/.test(b)) return hex(0xe0c71c);
+  if (b === 'water' || b === 'bubble_column') return hex(0x3f76e4);
+  return GRASS;
+}
+function fluidTex(kind) { const k = kind === 'lava' ? 'block/lava_still' : 'block/water_still'; return texUV.get(k) || texUV.get('#white'); }
+return { subsetZip: () => (lastSubset ? fflate.zipSync(lastSubset, { level: 0 }) : null), ingest, build, reset, bake, fluidTex, get ready() { return ready; }, get atlas() { return atlas; }, get version() { return version; }, DIRS, SHADE, setFallback: f => (FALLBACK = f), white: () => texUV.get('#white'), stats: () => ({ blockstates: bs.size, models: models.size, textures: texFiles.size }) };
+})();
+</script>
+<script>
+{
+// ================= Colores y formas =================
+const $ = s => document.querySelector(s);
+const DYE = { white: '#e9ecec', orange: '#f07613', magenta: '#bd44b3', light_blue: '#3aafd9', yellow: '#f8c527', lime: '#70b919', pink: '#ed8dac', gray: '#3e4447', light_gray: '#8e8e86', cyan: '#158991', purple: '#792aac', blue: '#35399d', brown: '#724728', green: '#546d1b', red: '#a12722', black: '#141519' };
+const TERRA = { white: '#d1b1a1', orange: '#a15325', magenta: '#95576c', light_blue: '#706c8a', yellow: '#ba8523', lime: '#677535', pink: '#a14e4e', gray: '#392a23', light_gray: '#876b62', cyan: '#575b5b', purple: '#764656', blue: '#4a3b5b', brown: '#4d3323', green: '#4c532a', red: '#8f3d2e', black: '#251610' };
+const PLANK = { pale_oak: '#e5d7d2', dark_oak: '#432b14', oak: '#a2834f', spruce: '#725430', birch: '#c0af79', jungle: '#a07351', acacia: '#a85a32', mangrove: '#763631', cherry: '#e2b2ac', bamboo: '#c4b04f', crimson: '#653147', warped: '#2b6963' };
+const BARK = { pale_oak: '#8a827d', dark_oak: '#3c2e1a', oak: '#6d5533', spruce: '#3a2611', birch: '#d8d7d2', jungle: '#554619', acacia: '#676157', mangrove: '#54432b', cherry: '#36202a', crimson: '#5c1d1e', warped: '#3a3a4d' };
+// [palabra clave, color, textura, banderas] — se evalúa en orden, gana la primera coincidencia
+const MAT = [
+  ['water', '#3f76e4', 'water', 'tw'], ['lava', '#d96415', 'noise', 'e'], ['bubble_column', '#3f76e4', 'water', 'tw'],
+  ['blue_ice', '#74a8fd', 'plain', ''], ['packed_ice', '#8db4fa', 'plain', ''], ['frosted_ice', '#91b7fd', 'glass', 't'], ['ice', '#91b7fd', 'glass', 't'],
+  ['tinted_glass', '#2c2730', 'glass', 't'], ['glass', '#c6e7ef', 'glass', 't'],
+  ['cherry_leaves', '#e8a5c4', 'leaves', 'l'], ['azalea_leaves', '#5e7a2e', 'leaves', 'l'], ['birch_leaves', '#80a755', 'leaves', 'l'], ['spruce_leaves', '#3d5e3d', 'leaves', 'l'], ['leaves', '#4a7a2a', 'leaves', 'l'],
+  ['grass_block', '#5e9d34', 'grass', ''], ['moss_block', '#596e2d', 'noise', ''], ['moss_carpet', '#596e2d', 'noise', ''], ['mycelium', '#6f6265', 'noise', ''], ['podzol', '#5b3f18', 'noise', ''],
+  ['dirt_path', '#947a41', 'noise', ''], ['coarse_dirt', '#77553b', 'noise', ''], ['rooted_dirt', '#90674c', 'noise', ''], ['farmland', '#5b3b20', 'noise', ''], ['packed_mud', '#8e6b50', 'noise', ''], ['mud_brick', '#89684f', 'bricks', ''], ['mud', '#3c393d', 'noise', ''], ['dirt', '#866043', 'noise', ''],
+  ['cobbled_deepslate', '#4d4d50', 'cobble', ''], ['deepslate_tile', '#363637', 'tiles', ''], ['deepslate_brick', '#46464a', 'stonebrick', ''], ['polished_deepslate', '#48484b', 'plain', ''], ['deepslate', '#50505a', 'noise', ''],
+  ['gilded_blackstone', '#3a2a22', 'ore', ''], ['blackstone_brick', '#2f292e', 'stonebrick', ''], ['polished_blackstone', '#35303a', 'plain', ''], ['blackstone', '#2a2328', 'noise', ''],
+  ['basalt', '#4a4a4f', 'log', ''], ['tuff_brick', '#62665f', 'stonebrick', ''], ['tuff', '#6c6d66', 'noise', ''], ['calcite', '#dfe0dc', 'noise', ''], ['dripstone', '#866b5c', 'noise', ''],
+  ['polished_andesite', '#848685', 'plain', ''], ['andesite', '#888889', 'noise', ''], ['polished_diorite', '#c0c0c1', 'plain', ''], ['diorite', '#bcbcbc', 'noise', ''], ['polished_granite', '#9a6a59', 'plain', ''], ['granite', '#956755', 'noise', ''],
+  ['mossy_cobblestone', '#6e775f', 'cobble', ''], ['mossy_stone_brick', '#737a69', 'stonebrick', ''], ['cracked_stone_brick', '#767574', 'stonebrick', ''], ['chiseled_stone_brick', '#777676', 'tiles', ''], ['cobblestone', '#7f7f7f', 'cobble', ''], ['stone_brick', '#7a7979', 'stonebrick', ''], ['smooth_stone', '#9e9e9e', 'plain', ''], ['stone', '#7d7d7d', 'noise', ''],
+  ['end_stone_brick', '#dae0a2', 'stonebrick', ''], ['end_stone', '#dbde9e', 'noise', ''], ['purpur', '#a97ea9', 'tiles', ''], ['end_rod', '#f0e8de', 'plain', 'e'],
+  ['dark_prismarine', '#335b4b', 'tiles', ''], ['prismarine_brick', '#63ab9e', 'stonebrick', ''], ['prismarine', '#63a296', 'noise', ''], ['sea_lantern', '#acc8be', 'tiles', 'e'],
+  ['red_sandstone', '#ba631d', 'sand', ''], ['sandstone', '#d8cb9b', 'sand', ''], ['red_sand', '#be6621', 'noise', ''], ['suspicious_sand', '#dbcfa3', 'noise', ''], ['sand', '#dbcfa3', 'noise', ''], ['gravel', '#837e7d', 'cobble', ''],
+  ['red_nether_brick', '#450709', 'bricks', ''], ['nether_brick', '#2c161a', 'bricks', ''], ['nether_wart_block', '#7a0e0e', 'noise', ''], ['warped_wart', '#167e86', 'noise', ''], ['netherrack', '#612626', 'noise', ''], ['soul', '#513e32', 'noise', ''], ['shroomlight', '#f19a4a', 'noise', 'e'], ['nylium', '#7e3a56', 'noise', ''], ['magma', '#8e3f1d', 'noise', 'e'], ['glowstone', '#ac8255', 'noise', 'e'],
+  ['quartz', '#ebe5de', 'plain', ''], ['bone_block', '#e3dbc4', 'log', ''], ['crying_obsidian', '#210a3c', 'noise', 'e'], ['obsidian', '#0f0b19', 'noise', ''], ['bedrock', '#555555', 'cobble', ''],
+  ['bricks', '#976253', 'bricks', ''], ['brick', '#976253', 'bricks', ''], ['snow', '#f9fefe', 'plain', ''], ['clay', '#a0a6b3', 'plain', ''],
+  ['iron_block', '#dcdcdc', 'tiles', ''], ['gold_block', '#f6d03d', 'tiles', ''], ['diamond_block', '#62ede4', 'tiles', ''], ['emerald_block', '#2ad25d', 'tiles', ''], ['lapis_block', '#1e43a0', 'noise', ''], ['netherite', '#423d3f', 'tiles', ''], ['redstone_block', '#af1a05', 'tiles', ''], ['coal_block', '#101010', 'noise', ''], ['amethyst', '#8562c1', 'noise', ''],
+  ['oxidized', '#52a385', 'tiles', ''], ['weathered', '#6c996e', 'tiles', ''], ['exposed', '#a17e68', 'tiles', ''], ['copper', '#c06c50', 'tiles', ''], ['_ore', '#7d7d7d', 'ore', ''],
+  ['hay', '#a68c0c', 'log', ''], ['jack_o_lantern', '#e3901d', 'plain', 'e'], ['pumpkin', '#c47719', 'log', ''], ['melon', '#6f9218', 'log', ''], ['sponge', '#c3c04a', 'noise', ''], ['slime', '#6fc05b', 'plain', 't'], ['honey', '#fbb93a', 'plain', 't'],
+  ['bookshelf', '#6b5533', 'books', ''], ['tnt', '#db441a', 'plain', ''], ['barrel', '#86643b', 'planks', ''], ['crafting', '#8d6a3f', 'planks', ''], ['chest', '#a27a35', 'planks', ''], ['furnace', '#6f6f6f', 'cobble', ''], ['smoker', '#5a5149', 'cobble', ''], ['redstone_lamp', '#b2733f', 'tiles', ''],
+  ['lantern', '#e9b558', 'plain', 'e'], ['torch', '#ffd75a', 'plain', 'e'], ['campfire', '#e48a2a', 'plain', 'e'], ['candle', '#e6d1a0', 'plain', 'e'], ['beacon', '#75e1ff', 'glass', 'e'], ['chain', '#3a3f4a', 'plain', ''], ['iron_bars', '#6d6d6d', 'plain', ''], ['anvil', '#444444', 'plain', ''], ['cauldron', '#3c3c3c', 'plain', ''], ['hopper', '#4a4a4a', 'plain', ''], ['flower_pot', '#7c4535', 'plain', ''], ['sculk', '#0d1e24', 'noise', ''], ['scaffolding', '#ac8b50', 'planks', ''],
+  ['red_mushroom_block', '#c82e2d', 'noise', ''], ['brown_mushroom_block', '#95714f', 'noise', ''], ['mushroom_stem', '#cbc4b9', 'noise', ''],
+  ['bamboo', '#6f9b25', 'plain', ''], ['cactus', '#5a8a2a', 'log', ''], ['sugar_cane', '#7fb04c', 'plain', ''], ['vine', '#4a7a2a', 'leaves', ''], ['lily_pad', '#208030', 'plain', ''], ['kelp', '#4f8a2a', 'plain', ''], ['seagrass', '#3f8a2a', 'plain', ''], ['coral', '#d0506a', 'noise', ''],
+  ['dandelion', '#f5d630', 'plain', ''], ['sunflower', '#f5c330', 'plain', ''], ['cornflower', '#4f6fe0', 'plain', ''], ['blue_orchid', '#2aa0e0', 'plain', ''], ['allium', '#b070e0', 'plain', ''], ['lilac', '#c090d0', 'plain', ''], ['azure_bluet', '#e0e8f0', 'plain', ''], ['oxeye', '#eeeeee', 'plain', ''], ['lily_of', '#f5f5f5', 'plain', ''], ['tulip', '#e05040', 'plain', ''], ['poppy', '#d02a20', 'plain', ''], ['rose', '#c02a30', 'plain', ''], ['peony', '#e0a0d0', 'plain', ''], ['wither_rose', '#222222', 'plain', ''],
+  ['dead_bush', '#94693a', 'plain', ''], ['fern', '#5e8a3a', 'plain', ''], ['short_grass', '#6a9d3a', 'plain', ''], ['tall_grass', '#6a9d3a', 'plain', ''], ['grass', '#6a9d3a', 'plain', ''], ['sapling', '#4f7a2a', 'plain', ''], ['wheat', '#c0a040', 'plain', ''], ['carrots', '#4f8a2a', 'plain', ''], ['potatoes', '#4f8a2a', 'plain', ''], ['bush', '#4a7a2a', 'leaves', ''],
+  ['skull', '#c8c8c8', 'plain', ''], ['head', '#c8c8c8', 'plain', ''], ['rail', '#7a6a50', 'plain', ''], ['redstone', '#d01010', 'plain', ''], ['cobweb', '#e0e0e0', 'plain', 't'], ['barrier', '#ff0000', 'plain', 'h'], ['light', '#ffff00', 'plain', 'h'],
+];
+const DYED = ['wool', 'carpet', 'concrete', 'terracotta', 'glass', 'bed', 'banner', 'candle', 'shulker', 'powder', 'stained'];
+const COLS = Object.keys(DYE).sort((a, b) => b.length - a.length);
+const WOOD_K = Object.keys(PLANK).sort((a, b) => b.length - a.length);
+function hashColor(s) { let h = 0; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const v = 90 + (h >>> 0) % 80; return `rgb(${v},${v - 4},${v - 10})`; }
+const infoCache = new Map();
+function blockInfo(id) {
+  let r = infoCache.get(id); if (r) return r;
+  const b = MC.baseName(id), st = MC.states(id);
+  let color, tex = 'noise', fl = '';
+  const col = COLS.find(c => b.startsWith(c + '_')), dyed = col && DYED.some(k => b.includes(k));
+  if (dyed) {
+    color = b.includes('terracotta') && !b.includes('glazed') ? TERRA[col] : DYE[col];
+    tex = b.includes('glass') ? 'glass' : b.includes('wool') || b.includes('carpet') ? 'wool' : b.includes('glazed') ? 'tiles' : b.includes('powder') ? 'noise' : 'plain';
+    if (b.includes('glass')) fl = 't';
+  } else if (b === 'terracotta') { color = '#985e43'; tex = 'plain'; }
+  else {
+    const w = WOOD_K.find(k => b.includes(k));
+    const woodish = w && /(planks|log|wood|stem|hyphae|stairs|slab|fence|door|sign|button|plate|trapdoor|gate|block)$/.test(b.replace(/\[.*/, '')) && !/leaves|sapling|propagule|roots/.test(b);
+    if (woodish && (b.includes('_log') || b.endsWith('_wood') || b.endsWith('_stem') || b.endsWith('hyphae')) && !b.startsWith('stripped')) { color = BARK[w] || PLANK[w]; tex = 'log'; }
+    else if (woodish && w !== 'bamboo' || (w === 'bamboo' && b.includes('planks'))) { color = PLANK[w]; tex = b.startsWith('stripped') ? 'log' : 'planks'; }
+    else {
+      const m = MAT.find(e => b.includes(e[0]));
+      if (m) { color = m[1]; tex = m[2]; fl = m[3]; } else color = hashColor(b);
+    }
+  }
+  const shape = shapeOf(b, st);
+  const transparent = fl.includes('t'), leaves = fl.includes('l');
+  r = { id, b, color, tex, emissive: fl.includes('e'), transparent, water: fl.includes('w'), hidden: fl.includes('h') || MC.isAir(id), shape, occ: shape === FULL && !transparent && !leaves && !fl.includes('h') && !MC.isAir(id) };
+  infoCache.set(id, r); return r;
+}
+const FULL = [[0, 0, 0, 1, 1, 1]];
+const PLANT = [[0.15, 0, 0.46, 0.85, 0.8, 0.54], [0.46, 0, 0.15, 0.54, 0.8, 0.85]];
+function arms(st, w, y0, y1) {
+  const a = [], h = w / 2, lo = 0.5 - h, hi = 0.5 + h, on = v => v && v !== 'false' && v !== 'none';
+  if (on(st.north)) a.push([lo, y0, 0, hi, y1, 0.5]); if (on(st.south)) a.push([lo, y0, 0.5, hi, y1, 1]);
+  if (on(st.west)) a.push([0, y0, lo, 0.5, y1, hi]); if (on(st.east)) a.push([0.5, y0, lo, 1, y1, hi]);
+  return a;
+}
+function shapeOf(b, st) {
+  if (b.endsWith('_slab')) return st.type === 'top' ? [[0, 0.5, 0, 1, 1, 1]] : st.type === 'double' ? FULL : [[0, 0, 0, 1, 0.5, 1]];
+  if (b.endsWith('_stairs')) {
+    const top = st.half === 'top', base = top ? [0, 0.5, 0, 1, 1, 1] : [0, 0, 0, 1, 0.5, 1], y0 = top ? 0 : 0.5, y1 = top ? 0.5 : 1;
+    const f = st.facing || 'north';
+    const step = f === 'north' ? [0, y0, 0, 1, y1, 0.5] : f === 'south' ? [0, y0, 0.5, 1, y1, 1] : f === 'west' ? [0, y0, 0, 0.5, y1, 1] : [0.5, y0, 0, 1, y1, 1];
+    return [base, step];
+  }
+  if (b.endsWith('carpet')) return [[0, 0, 0, 1, 0.0625, 1]];
+  if (b === 'snow') return [[0, 0, 0, 1, (+st.layers || 1) / 8, 1]];
+  if (b.endsWith('pressure_plate')) return [[0.0625, 0, 0.0625, 0.9375, 0.0625, 0.9375]];
+  if (b.includes('rail') || b === 'redstone_wire' || b === 'lily_pad' || b === 'tripwire') return [[0, 0, 0, 1, 0.03, 1]];
+  if (b.endsWith('trapdoor')) {
+    if (st.open === 'true') { const f = st.facing; return [f === 'north' ? [0, 0, 0.8125, 1, 1, 1] : f === 'south' ? [0, 0, 0, 1, 1, 0.1875] : f === 'west' ? [0.8125, 0, 0, 1, 1, 1] : [0, 0, 0, 0.1875, 1, 1]]; }
+    return st.half === 'top' ? [[0, 0.8125, 0, 1, 1, 1]] : [[0, 0, 0, 1, 0.1875, 1]];
+  }
+  if (b.endsWith('_door')) { const f = st.facing || 'north'; return [f === 'north' ? [0, 0, 0.8125, 1, 1, 1] : f === 'south' ? [0, 0, 0, 1, 1, 0.1875] : f === 'west' ? [0.8125, 0, 0, 1, 1, 1] : [0, 0, 0, 0.1875, 1, 1]]; }
+  if (b.endsWith('fence_gate')) { const ew = st.facing === 'east' || st.facing === 'west'; return [ew ? [0.4375, 0.3125, 0, 0.5625, 0.9375, 1] : [0, 0.3125, 0.4375, 1, 0.9375, 0.5625]]; }
+  if (b.endsWith('fence')) return [[0.375, 0, 0.375, 0.625, 1, 0.625], ...arms(st, 0.125, 0.375, 0.9375)];
+  if (b.endsWith('_wall') && !b.includes('sign') && !b.includes('banner') && !b.includes('torch') && !b.includes('head') && !b.includes('skull') && !b.includes('fan')) return [[0.25, 0, 0.25, 0.75, 1, 0.75], ...arms(st, 0.375, 0, 0.875)];
+  if (b.endsWith('glass_pane') || b === 'iron_bars') { const a = arms(st, 0.125, 0, 1); return a.length ? [[0.4375, 0, 0.4375, 0.5625, 1, 0.5625], ...a] : [[0, 0, 0.4375, 1, 1, 0.5625]]; }
+  if (b === 'chain' || b === 'end_rod' || b === 'lightning_rod') return [[0.4, 0, 0.4, 0.6, 1, 0.6]];
+  if (b.includes('torch')) return [[0.4375, 0, 0.4375, 0.5625, 0.625, 0.5625]];
+  if (b.includes('lantern') && !b.includes('jack') && !b.includes('sea')) return [[0.3125, 0, 0.3125, 0.6875, 0.5, 0.6875]];
+  if (b.includes('candle') && !b.includes('cake')) return [[0.4, 0, 0.4, 0.6, 0.4, 0.6]];
+  if (b.includes('button')) return [[0.3125, 0, 0.375, 0.6875, 0.125, 0.625]];
+  if (b.endsWith('_sign') || b.endsWith('banner')) return [[0, 0.45, 0.45, 1, 1, 0.55], [0.45, 0, 0.47, 0.55, 0.45, 0.53]];
+  if (b === 'ladder' || b === 'vine' || b.endsWith('glow_lichen')) { const f = st.facing; return [f === 'south' ? [0, 0, 0, 1, 1, 0.06] : f === 'west' ? [0.94, 0, 0, 1, 1, 1] : f === 'east' ? [0, 0, 0, 0.06, 1, 1] : [0, 0, 0.94, 1, 1, 1]]; }
+  if (b === 'flower_pot' || b.startsWith('potted_')) return [[0.3125, 0, 0.3125, 0.6875, 0.375, 0.6875]];
+  if (b.endsWith('_head') || b.endsWith('_skull')) return [[0.25, 0, 0.25, 0.75, 0.5, 0.75]];
+  if (b.endsWith('_bed')) return [[0, 0, 0, 1, 0.5625, 1]];
+  if (b.includes('chest') && !b.includes('ender') || b === 'ender_chest') return [[0.0625, 0, 0.0625, 0.9375, 0.875, 0.9375]];
+  if (b === 'enchanting_table') return [[0, 0, 0, 1, 0.75, 1]];
+  if (b.includes('daylight_detector')) return [[0, 0, 0, 1, 0.375, 1]];
+  if (b === 'farmland' || b === 'dirt_path') return [[0, 0, 0, 1, 0.9375, 1]];
+  if (b === 'cake' || b.includes('candle_cake')) return [[0.0625, 0, 0.0625, 0.9375, 0.5, 0.9375]];
+  if (b.includes('campfire')) return [[0, 0, 0, 1, 0.4375, 1]];
+  if (b === 'cactus') return [[0.0625, 0, 0.0625, 0.9375, 1, 0.9375]];
+  if (b === 'water' || b === 'lava') { const lv = +st.level || 0; return [[0, 0, 0, 1, lv > 0 && lv < 8 ? Math.max(0.15, (8 - lv) / 9) : 0.875, 1]]; }
+  if (/(sapling|flower$|^poppy|dandelion|tulip|orchid|allium|bluet|daisy|cornflower|lily_of|wither_rose|fern|short_grass|^grass$|tall_grass|dead_bush|mushroom$|fungus|roots|sprouts|wheat|carrots|potatoes|beetroots|sugar_cane|sweet_berry|kelp|seagrass|coral$|coral_fan|bamboo$|sunflower|lilac|rose_bush|peony|cobweb|torchflower|pitcher|bush$|nether_wart)/.test(b)) return PLANT;
+  return FULL;
+}
+
+// ================= Texturas procedurales (sin texturas oficiales) =================
+const texCache = new Map();
+function makeTex(kind, color) {
+  const k = kind + color; if (texCache.has(k)) return texCache.get(k);
+  const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+  const base = new THREE.Color(color);
+  let seed = 0; for (const ch of k) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const px = (x, y, f) => { const cc = base.clone().multiplyScalar(f); g.fillStyle = `rgb(${Math.min(255, cc.r * 255) | 0},${Math.min(255, cc.g * 255) | 0},${Math.min(255, cc.b * 255) | 0})`; g.fillRect(x, y, 1, 1); };
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    let f = 1;
+    switch (kind) {
+      case 'noise': f = 0.86 + rnd() * 0.24; break;
+      case 'cobble': f = 0.78 + rnd() * 0.3 - (((x * 7 + y * 3) % 5 === 0 || (x + y * 5) % 7 === 0) ? 0.18 : 0); break;
+      case 'plain': f = 0.97 + rnd() * 0.06; break;
+      case 'wool': f = 0.9 + rnd() * 0.12 + ((x + y) % 4 === 0 ? -0.05 : 0); break;
+      case 'planks': f = (y % 4 === 3 ? 0.72 : 0.92 + rnd() * 0.14) - ((x === (y >> 2) * 5 % 16) && y % 4 !== 3 ? 0.15 : 0); break;
+      case 'log': f = 0.8 + ((x * 5) % 3) * 0.08 + rnd() * 0.12; break;
+      case 'bricks': { const row = y >> 2, off = row % 2 ? 4 : 0; f = (y % 4 === 3 || (x + off) % 8 === 7) ? 0.62 : 0.9 + rnd() * 0.15; break; }
+      case 'stonebrick': { const row = y >> 3, off = row % 2 ? 4 : 0; f = (y % 8 === 7 || (x + off) % 8 === 7) ? 0.68 : 0.92 + rnd() * 0.12; break; }
+      case 'tiles': f = (x % 8 === 0 || y % 8 === 0) ? 0.78 : (x % 8 === 7 || y % 8 === 7) ? 1.12 : 0.95 + rnd() * 0.08; break;
+      case 'sand': f = (y === 0 || y === 15) ? 1.06 : 0.92 + rnd() * 0.1 - (y % 5 === 0 ? 0.05 : 0); break;
+      case 'ore': f = 0.85 + rnd() * 0.2; break;
+      case 'glass': f = (x === 0 || y === 0 || x === 15 || y === 15) ? 0.85 : (x === y + 3 || x === y + 4) && x < 12 ? 1.25 : 1.02; break;
+      case 'leaves': f = rnd() < 0.18 ? 0.55 : 0.85 + rnd() * 0.3; break;
+      case 'water': f = 0.9 + Math.sin((x + y * 2) * 0.7) * 0.06 + rnd() * 0.04; break;
+      case 'books': f = (y % 8 < 1 || y % 8 === 7) ? 1.0 : 0.55 + ((x * 13 + (y >> 3) * 7) % 5) * 0.12; break;
+      case 'grass': f = 0.85 + rnd() * 0.25; break;
+    }
+    px(x, y, f);
+  }
+  if (kind === 'ore') for (let i = 0; i < 5; i++) { const x = rnd() * 13 | 0, y = rnd() * 13 | 0; g.fillStyle = ['#d8af93', '#fcee4b', '#5decf5', '#17dd62', '#1d47a5', '#c20000', '#222'][(seed >> 3) % 7]; g.fillRect(x, y, 2, 2); }
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  texCache.set(k, t); return t;
+}
+
+// ================= Escena 3D =================
+const host = $('#view'), canvas = document.createElement('canvas'); host.prepend(canvas);
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { $('#msg').textContent = 'Tu navegador no tiene WebGL; no puedo dibujar en 3D.'; }
+renderer && renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#9cc3e6'); scene.fog = new THREE.Fog('#9cc3e6', 200, 900);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 4000);
+scene.add(new THREE.HemisphereLight('#ffffff', '#6b6355', 0.75));
+const sun = new THREE.DirectionalLight('#fff6e0', 0.75); sun.position.set(0.6, 1, 0.35); scene.add(sun);
+const fill2 = new THREE.DirectionalLight('#cfe0ff', 0.25); fill2.position.set(-0.7, 0.4, -0.5); scene.add(fill2);
+const world = new THREE.Group(); scene.add(world);
+let grid = null;
+const box = new THREE.BoxGeometry(1, 1, 1);
+const cam = { th: -0.8, ph: 1.0, r: 40, t: new THREE.Vector3() };
+function placeCam() { camera.position.set(cam.t.x + cam.r * Math.sin(cam.ph) * Math.cos(cam.th), cam.t.y + cam.r * Math.cos(cam.ph), cam.t.z + cam.r * Math.sin(cam.ph) * Math.sin(cam.th)); camera.lookAt(cam.t); }
+function resize() { const w = host.clientWidth, h = host.clientHeight; if (!renderer || !w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+const ro = new ResizeObserver(resize); ro.observe(host);
+let dirty = true;
+// controles: arrastrar = girar, derecho/shift = desplazar, rueda = zoom, WASD/QE = moverse (estilo FreeCam)
+const ptrs = new Map(); let lastPinch = 0, moved = 0;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button, s: e.shiftKey }); moved = 0; canvas.focus(); });
+canvas.addEventListener('pointerup', e => { const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (p && moved < 4 && ptrs.size === 0) pick(e); });
+canvas.addEventListener('pointercancel', e => ptrs.delete(e.pointerId));
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (lastPinch) cam.r = Math.max(2, Math.min(2000, cam.r * lastPinch / d)); lastPinch = d; dirty = true; return; }
+  lastPinch = 0;
+  if (p.b === 2 || p.s || p.b === 1) pan(-dx, dy);
+  else { cam.th += dx * 0.008; cam.ph = Math.max(0.05, Math.min(Math.PI - 0.05, cam.ph - dy * 0.008)); }
+  dirty = true;
+});
+function pan(dx, dy) {
+  const k = cam.r * 0.0016, right = new THREE.Vector3(), up = new THREE.Vector3();
+  camera.matrix.extractBasis(right, up, new THREE.Vector3());
+  cam.t.addScaledVector(right, dx * k).addScaledVector(up, dy * k);
+}
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = Math.max(2, Math.min(2000, cam.r * Math.exp(e.deltaY * 0.0012))); dirty = true; }, { passive: false });
+const keys = new Set();
+canvas.tabIndex = 0;
+canvas.addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); if ('wasdqe '.includes(e.key.toLowerCase())) e.preventDefault(); });
+canvas.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+canvas.addEventListener('blur', () => keys.clear());
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (keys.size) {
+    const sp = (keys.has('shift') ? 3 : 1) * Math.max(8, cam.r * 0.6) * dt;
+    const fw = new THREE.Vector3(-Math.cos(cam.th), 0, -Math.sin(cam.th)), rt = new THREE.Vector3(-fw.z, 0, fw.x);
+    if (keys.has('w')) cam.t.addScaledVector(fw, sp); if (keys.has('s')) cam.t.addScaledVector(fw, -sp);
+    if (keys.has('d')) cam.t.addScaledVector(rt, sp); if (keys.has('a')) cam.t.addScaledVector(rt, -sp);
+    if (keys.has('e') || keys.has(' ')) cam.t.y += sp; if (keys.has('q')) cam.t.y -= sp;
+    dirty = true;
+  }
+  if (dirty && renderer) { placeCam(); renderer.render(scene, camera); dirty = false; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ================= Construir la malla =================
+let S = null, cutY = null, showWater = true, meshes = [], ana = null;
+const matCache = new Map();
+function material(info) {
+  const k = info.id.replace(/\[.*/, ''); if (matCache.has(k)) return matCache.get(k);
+  const m = new THREE.MeshLambertMaterial({ map: makeTex(info.tex, info.color) });
+  if (info.transparent || info.water) { m.transparent = true; m.opacity = info.water ? 0.65 : 0.5; m.depthWrite = false; }
+  if (info.emissive) { m.emissive = new THREE.Color(info.color); m.emissiveIntensity = 0.45; }
+  matCache.set(k, m); return m;
+}
+function clearWorld() { for (const m of meshes) { world.remove(m); m.dispose && m.dispose(); } meshes = []; }
+function build() { if (Res.ready) return buildReal(); buildBoxes(); }
+function buildBoxes() {
+  clearWorld(); if (!S) return;
+  const { W, H, L, palette, blocks } = S, WL = W * L, top = cutY == null ? H - 1 : cutY;
+  const infos = palette.map(blockInfo), occ = infos.map(i => i.occ ? 1 : 0);
+  const per = infos.map(() => []);
+  let shown = 0;
+  for (let y = 0; y <= top; y++) for (let z = 0; z < L; z++) for (let x = 0; x < W; x++) {
+    const i = x + z * W + y * WL, p = blocks[i], inf = infos[p];
+    if (inf.hidden || (inf.water && !showWater)) continue;
+    if (occ[p] && x > 0 && x < W - 1 && z > 0 && z < L - 1 && y > 0 && y < top &&
+      occ[blocks[i - 1]] && occ[blocks[i + 1]] && occ[blocks[i - W]] && occ[blocks[i + W]] && occ[blocks[i - WL]] && occ[blocks[i + WL]]) continue;
+    per[p].push(x, y, z); shown++;
+  }
+  if (shown > 3e6) { $('#msg').textContent = `Hay ${shown.toLocaleString('es')} bloques visibles; usa el corte por altura para ver por partes.`; }
+  const mtx = new THREE.Matrix4(), cx = W / 2, cz = L / 2;
+  per.forEach((pts, p) => {
+    if (!pts.length) return; const inf = infos[p], sh = inf.shape, n = pts.length / 3 * sh.length;
+    const mesh = new THREE.InstancedMesh(box, material(inf), n); let k = 0;
+    for (let j = 0; j < pts.length; j += 3) for (const s of sh) {
+      mtx.makeScale(s[3] - s[0], s[4] - s[1], s[5] - s[2]);
+      mtx.setPosition(pts[j] + (s[0] + s[3]) / 2 - cx, pts[j + 1] + (s[1] + s[4]) / 2, pts[j + 2] + (s[2] + s[5]) / 2 - cz);
+      mesh.setMatrixAt(k++, mtx);
+    }
+    mesh.userData = { p, pts, parts: sh.length }; mesh.renderOrder = inf.transparent || inf.water ? 1 : 0;
+    world.add(mesh); meshes.push(mesh);
+  });
+  if (grid) scene.remove(grid);
+  const gs = Math.ceil(Math.max(W, L) / 8) * 8 + 16; grid = new THREE.GridHelper(gs, gs > 96 ? gs / 8 : gs, '#5f7a8f', '#7f9fb8'); grid.position.y = -0.01; scene.add(grid);
+  $('#shown').textContent = shown.toLocaleString('es');
+  dirty = true;
+}
+// ================= Malla con modelos reales =================
+Res.setFallback((b, st) => shapeOf(b, st));
+class Buf {
+  constructor() { this.n = 0; this.ni = 0; this.p = new Float32Array(3 << 14); this.u = new Float32Array(2 << 14); this.c = new Float32Array(3 << 14); this.i = new Uint32Array(6 << 12); }
+  grow() { const g = (a, k) => { const b = new a.constructor(a.length * 2); b.set(a); return b; }; this.p = g(this.p); this.u = g(this.u); this.c = g(this.c); }
+  quad(P, U, C, flip) {
+    if ((this.n + 4) * 3 > this.p.length) this.grow();
+    if (this.ni + 6 > this.i.length) { const b = new Uint32Array(this.i.length * 2); b.set(this.i); this.i = b; }
+    const v = this.n;
+    for (let k = 0; k < 4; k++) { this.p.set(P[k], (v + k) * 3); this.u.set(U[k], (v + k) * 2); this.c.set(C[k], (v + k) * 3); }
+    if (flip) this.i.set([v + 1, v, v + 3, v + 1, v + 3, v + 2], this.ni); else this.i.set([v, v + 3, v + 2, v, v + 2, v + 1], this.ni);
+    this.n += 4; this.ni += 6;
+  }
+  mesh(mat) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.p.slice(0, this.n * 3), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(this.u.slice(0, this.n * 2), 2));
+    g.setAttribute('color', new THREE.BufferAttribute(this.c.slice(0, this.n * 3), 3));
+    g.setIndex(new THREE.BufferAttribute(this.i.slice(0, this.ni), 1));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return new THREE.Mesh(g, mat);
+  }
+}
+let atlasTex = null, matSolid = null, matBlend = null;
+function realMats() {
+  if (atlasTex) atlasTex.dispose();
+  atlasTex = new THREE.CanvasTexture(Res.atlas); atlasTex.magFilter = THREE.NearestFilter; atlasTex.minFilter = THREE.NearestFilter; atlasTex.generateMipmaps = false; atlasTex.flipY = false;
+  matSolid = new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true, alphaTest: 0.5 });
+  matBlend = new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+}
+const AO = [0.5, 0.68, 0.84, 1];
+function buildReal() {
+  clearWorld(); if (!S) return;
+  if (!matSolid) realMats();
+  const { W, H, L, palette, blocks } = S, WL = W * L, top = cutY == null ? H - 1 : cutY, cx = W / 2, cz = L / 2;
+  const bk = palette.map(id => (MC.isAir(id) ? null : Res.bake(id)));
+  const occ = bk.map(b => (b && b.occ ? 1 : 0));
+  const fl = bk.map(b => (!b ? 0 : b.fluid === 'lava' ? 2 : b.fluid === 'water' || b.water ? 1 : 0));
+  const at = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= W || z >= L || y > top ? -1 : blocks[x + z * W + y * WL]);
+  const oc = (x, y, z) => { const p = at(x, y, z); return p < 0 ? 0 : occ[p]; };
+  const solid = new Buf(), blend = new Buf(), D = Res.DIRS, SH = Res.SHADE, ONE = [1, 1, 1], white = Res.white();
+  let shown = 0;
+  const P = [[], [], [], []], U = [[], [], [], []], C = [[], [], [], []];
+  for (let y = 0; y <= top; y++) for (let z = 0; z < L; z++) for (let x = 0; x < W; x++) {
+    const p = blocks[x + z * W + y * WL], b = bk[p]; if (!b) continue;
+    if (occ[p] && oc(x - 1, y, z) && oc(x + 1, y, z) && oc(x, y - 1, z) && oc(x, y + 1, z) && oc(x, y, z - 1) && oc(x, y, z + 1)) continue;
+    shown++;
+    const ox = x - cx, oz = z - cz;
+    if (b.missing && !b.fluid) { // bloque que este .jar no conoce: caja de color
+      const inf = blockInfo(palette[p]), col = new THREE.Color(inf.color);
+      if (inf.hidden) continue;
+      for (const s of inf.shape) for (const d in D) {
+        const f = s.slice(0, 3), t = s.slice(3), sh = SH[d];
+        const cs = d === 'north' ? [[t[0], t[1], f[2]], [f[0], t[1], f[2]], [f[0], f[1], f[2]], [t[0], f[1], f[2]]] : d === 'south' ? [[f[0], t[1], t[2]], [t[0], t[1], t[2]], [t[0], f[1], t[2]], [f[0], f[1], t[2]]] : d === 'west' ? [[f[0], t[1], f[2]], [f[0], t[1], t[2]], [f[0], f[1], t[2]], [f[0], f[1], f[2]]] : d === 'east' ? [[t[0], t[1], t[2]], [t[0], t[1], f[2]], [t[0], f[1], f[2]], [t[0], f[1], t[2]]] : d === 'up' ? [[f[0], t[1], f[2]], [t[0], t[1], f[2]], [t[0], t[1], t[2]], [f[0], t[1], t[2]]] : [[f[0], f[1], t[2]], [t[0], f[1], t[2]], [t[0], f[1], f[2]], [f[0], f[1], f[2]]];
+        for (let k = 0; k < 4; k++) { P[k] = [cs[k][0] + ox, cs[k][1] + y, cs[k][2] + oz]; U[k] = [white.u0 + 0.5 * white.s, white.v0 + 0.5 * white.s]; C[k] = [col.r * sh, col.g * sh, col.b * sh]; }
+        solid.quad(P, U, C);
+      }
+      continue;
+    }
+    if (b.variants.length) {
+      const v = b.variants.length > 1 ? b.variants[(((x * 3129871) ^ (z * 116129781) ^ (y * 7)) >>> 0) % b.variants.length] : b.variants[0];
+      for (const q of v) {
+        if (q.cull) {
+          const n = D[q.cull], np = at(x + n[0], y + n[1], z + n[2]);
+          if (np >= 0 && (occ[np] || (np === p && q.cover && !b.b.includes('leaves')))) continue;
+        }
+        const sh = q.shade ? SH[q.dir] : 1, tc = q.tint ? b.tint : ONE, buf = q.mode === 2 ? blend : solid;
+        let a = [3, 3, 3, 3];
+        if (q.ao) {
+          const n = D[q.dir], ax = n[0] ? 0 : n[1] ? 1 : 2, t1 = ax === 0 ? 1 : 0, t2 = ax === 2 ? 1 : 2, bx = x + n[0], by = y + n[1], bz = z + n[2];
+          for (let k = 0; k < 4; k++) {
+            const s1 = q.pos[k][t1] < 0.5 ? -1 : 1, s2 = q.pos[k][t2] < 0.5 ? -1 : 1, o1 = [0, 0, 0], o2 = [0, 0, 0]; o1[t1] = s1; o2[t2] = s2;
+            const A = oc(bx + o1[0], by + o1[1], bz + o1[2]), B = oc(bx + o2[0], by + o2[1], bz + o2[2]), Cc = oc(bx + o1[0] + o2[0], by + o1[1] + o2[1], bz + o1[2] + o2[2]);
+            a[k] = A && B ? 0 : 3 - A - B - Cc;
+          }
+        }
+        for (let k = 0; k < 4; k++) { const qp = q.pos[k], f = sh * AO[a[k]]; P[k] = [qp[0] + ox, qp[1] + y, qp[2] + oz]; U[k] = q.uvs[k]; C[k] = [tc[0] * f, tc[1] * f, tc[2] * f]; }
+        buf.quad(P, U, C, a[0] + a[2] < a[1] + a[3]);
+      }
+    }
+    if (fl[p] && showWater) { // agua / lava / bloques con agua
+      const kind = fl[p], tu = Res.fluidTex(kind === 2 ? 'lava' : 'water'), tint = kind === 2 ? ONE : [0.25, 0.46, 0.89];
+      const st = MC.states(palette[p]), lv = +st.level || 0, above = at(x, y + 1, z);
+      const h = above >= 0 && fl[above] === kind ? 1 : lv > 0 && lv < 8 ? Math.max(0.12, (8 - lv) / 9) : 0.875;
+      const buf = kind === 2 ? solid : blend;
+      for (const d in D) {
+        const n = D[d], np = at(x + n[0], y + n[1], z + n[2]);
+        if (np >= 0 && (fl[np] === kind || (occ[np] && d !== 'up'))) continue;
+        if (d === 'up' && h === 1) continue;
+        const f = [0, 0, 0], t = [1, h, 1];
+        const cs = d === 'north' ? [[1, h, 0], [0, h, 0], [0, 0, 0], [1, 0, 0]] : d === 'south' ? [[0, h, 1], [1, h, 1], [1, 0, 1], [0, 0, 1]] : d === 'west' ? [[0, h, 0], [0, h, 1], [0, 0, 1], [0, 0, 0]] : d === 'east' ? [[1, h, 1], [1, h, 0], [1, 0, 0], [1, 0, 1]] : d === 'up' ? [[0, h, 0], [1, h, 0], [1, h, 1], [0, h, 1]] : [[0, 0, 1], [1, 0, 1], [1, 0, 0], [0, 0, 0]];
+        const uvq = [[0, 0], [1, 0], [1, 1], [0, 1]], sh = SH[d];
+        for (let k = 0; k < 4; k++) { P[k] = [cs[k][0] + ox, cs[k][1] + y, cs[k][2] + oz]; U[k] = [tu.u0 + uvq[k][0] * tu.s, tu.v0 + uvq[k][1] * tu.s]; C[k] = [tint[0] * sh, tint[1] * sh, tint[2] * sh]; }
+        buf.quad(P, U, C);
+      }
+    }
+  }
+  for (const [buf, mat, ro] of [[solid, matSolid, 0], [blend, matBlend, 1]]) if (buf.n) { const m = buf.mesh(mat); m.renderOrder = ro; m.userData.real = true; world.add(m); meshes.push(m); }
+  if (grid) scene.remove(grid);
+  const gs = Math.ceil(Math.max(W, L) / 8) * 8 + 16; grid = new THREE.GridHelper(gs, gs > 96 ? gs / 8 : gs, '#5f7a8f', '#7f9fb8'); grid.position.y = -0.01; scene.add(grid);
+  $('#shown').textContent = shown.toLocaleString('es');
+  dirty = true;
+}
+function pickReal(hit) {
+  const pt = hit.point.clone().addScaledVector(hit.face.normal, -0.02);
+  const x = Math.floor(pt.x + S.W / 2), y = Math.floor(pt.y), z = Math.floor(pt.z + S.L / 2);
+  return [x, y, z];
+}
+
+// ================= Cargar el .jar / resource packs =================
+const IDB = {
+  db: null,
+  async open() { if (this.db) return this.db; return (this.db = await new Promise((res, rej) => { const r = indexedDB.open('mc-visor', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async put(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const r = db.transaction('f').objectStore('f').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+};
+let packs = []; // [{name, blob, jar}]
+async function applyPacks(save) {
+  const st = $('#packst');
+  try {
+    st.textContent = 'Leyendo archivos…'; $('#jarbar').hidden = false; $('#jarmsg').textContent = 'Cargando bloques reales…';
+    await new Promise(r => setTimeout(r, 30));
+    Res.reset();
+    for (const pk of packs) {
+      const n = Res.ingest(new Uint8Array(await pk.blob.arrayBuffer()), pk.name);
+      if (!n && pk.jar) throw new Error(`${pk.name} no tiene assets de Minecraft`);
+      // se guarda solo lo que el visor usa (unos MB en vez de 30), así el navegador lo recuerda sin problema
+      if (save && !pk.slim) { const z = Res.subsetZip(); if (z) { pk.blob = new Blob([z]); pk.slim = true; } }
+    }
+    const info = await Res.build(t => (st.textContent = t));
+    matSolid = null; realMats();
+    st.textContent = `Bloques reales activos${info.version ? ' · Minecraft ' + info.version : ''} · ${info.blockstates} bloques, ${info.textures} texturas${packs.length > 1 ? ' · ' + (packs.length - 1) + ' resource pack(s)' : ''}`;
+    $('#jarbar').hidden = true; $('#mode').textContent = 'Bloques reales';
+    if (save) { try { await IDB.put('packs', packs); } catch { st.textContent += ' (no se pudo recordar para la próxima visita)'; } }
+    build();
+  } catch (e) { st.textContent = 'No pude cargar: ' + e.message; $('#jarmsg').textContent = 'No pude cargar el .jar: ' + e.message; }
+}
+async function addPackFiles(files) {
+  for (const f of files) {
+    const isJar = /\.jar$/i.test(f.name);
+    if (isJar) packs = [{ name: f.name, blob: f, jar: true }, ...packs.filter(p => !p.jar)];
+    else packs.push({ name: f.name, blob: f, jar: false });
+  }
+  if (!packs.some(p => p.jar)) { $('#packst').textContent = 'Primero elige el .jar del juego; los resource packs van encima.'; return; }
+  await applyPacks(true);
+}
+$('#later').addEventListener('click', () => ($('#jarbar').hidden = true));
+for (const id of ['#jarfile', '#jarfile2']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addPackFiles(fs); });
+$('#clearpacks').addEventListener('click', async () => { packs = []; Res.reset(); try { await IDB.put('packs', []); } catch {} $('#packst').textContent = 'Sin texturas: se usan colores.'; $('#mode').textContent = 'Colores'; $('#jarbar').hidden = false; $('#jarmsg').textContent = 'Carga el .jar de Minecraft para ver los bloques reales.'; build(); });
+
+// ---- Modo app de escritorio: lee el .jar directo de .minecraft, sin elegir nada ----
+let desk = null;
+const verKey = v => v.split('.').map(n => n.padStart(4, '0')).join('.');
+async function mcVersionsDir() {
+  const plat = await desk.os.platform();
+  return plat === 'win32' ? '~/AppData/Roaming/.minecraft/versions' : plat === 'darwin' ? '~/Library/Application Support/minecraft/versions' : '~/.minecraft/versions';
+}
+async function findJars() {
+  const dir = await mcVersionsDir(), out = [];
+  for (const e of await desk.fs.readdir(dir)) {
+    if (!e.isDirectory || !/^\d+\.\d+(\.\d+)?$/.test(e.name)) continue;  // solo versiones oficiales (sin snapshots ni loaders)
+    const jar = `${dir}/${e.name}/${e.name}.jar`;
+    if (await desk.fs.exists(jar)) out.push({ v: e.name, jar });
+  }
+  return out.sort((a, b) => (verKey(b.v) > verKey(a.v) ? 1 : -1));
+}
+async function autoJar(pick) {
+  try {
+    const jars = await findJars();
+    if (!jars.length) { $('#packst').textContent = 'No encontré versiones de Minecraft instaladas en .minecraft/versions.'; return false; }
+    const sel = $('#mcver'); sel.innerHTML = jars.map(j => `<option value="${esc(j.v)}">${esc(j.v)}</option>`).join(''); $('#verrow').hidden = false;
+    let want = pick || (() => { try { return localStorage.getItem('mc-ver'); } catch { return null; } })();
+    const j = jars.find(x => x.v === want) || jars[0]; sel.value = j.v;
+    $('#packst').textContent = `Leyendo ${j.v}.jar de tu Minecraft…`;
+    const data = await desk.fs.readFile(j.jar);
+    packs = [{ name: j.v + '.jar', blob: new Blob([data]), jar: true }, ...packs.filter(p => !p.jar)];
+    try { localStorage.setItem('mc-ver', j.v); } catch {}
+    await applyPacks(true); return true;
+  } catch (e) { $('#packst').textContent = 'No pude leer .minecraft: ' + e.message; return false; }
+}
+$('#mcver').addEventListener('change', e => autoJar(e.target.value));
+$('#autojar').addEventListener('click', async () => {
+  try { const st = await desk.permissions.request(['full-access']); if (st['full-access'] !== 'granted') { $('#jarmsg').textContent = 'Sin permiso no puedo leer .minecraft; puedes elegir el .jar a mano.'; return; } } catch (e) { $('#jarmsg').textContent = e.message; return; }
+  $('#autojar').hidden = true; autoJar();
+});
+$('#install').addEventListener('click', async () => { try { const st = await desk.install.state(); const r = await (st === 'installed' && desk.install.open ? desk.install.open() : desk.install.request()); if (r === 'installed') $('#install').textContent = 'Abrir la app'; } catch (e) { $('#packst').textContent = 'No se pudo instalar: ' + e.message; } });
+(async () => {
+  let restored = false;
+  try { const saved = await IDB.get('packs'); if (saved && saved.length) { packs = saved; await applyPacks(false); restored = true; } } catch {}
+  try { desk = await window.claude?.use?.('desktop'); } catch {}
+  if (desk?.fs) {   // dentro de la app de escritorio
+    try { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+      g.fillStyle = '#1b1d21'; g.fillRect(0, 0, 256, 256);
+      const face = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
+      face([[128, 40], [216, 84], [128, 128], [40, 84]], '#7cc443'); face([[40, 84], [128, 128], [128, 220], [40, 176]], '#866043'); face([[128, 128], [216, 84], [216, 176], [128, 220]], '#6b4c35');
+      face([[40, 84], [128, 128], [128, 146], [40, 102]], '#5e9d34'); face([[128, 128], [216, 84], [216, 102], [128, 146]], '#4f8a2a');
+      desk.app.dock.setIcon(c.toDataURL('image/png')).catch(() => {}); } catch {}
+    let ok = 'prompt'; try { ok = await desk.permissions.state('full-access'); } catch {}
+    if (ok === 'granted') { if (!restored || !packs.some(p => p.jar)) autoJar(); else findJars().then(js => { $('#mcver').innerHTML = js.map(j => `<option value="${esc(j.v)}">${esc(j.v)}</option>`).join(''); $('#verrow').hidden = false; try { $('#mcver').value = localStorage.getItem('mc-ver') || ''; } catch {} }).catch(() => {}); }
+    else if (!restored) { $('#autojar').hidden = false; $('#jarmsg').textContent = 'Puedo leer el .jar directo de tu carpeta .minecraft. Dale permiso una vez y ya no tendrás que elegir nada.'; }
+  } else if (desk?.install) {
+    const st = await desk.install.state().catch(() => 'unavailable');
+    if (st === 'available' || st === 'installed') { $('#installrow').hidden = false; $('#install').textContent = st === 'installed' ? 'Abrir la app' : 'Instalar como app'; }
+  }
+})();
+
+function frame() {
+  if (!S) return; cam.t.set(0, S.H * 0.35, 0); cam.r = Math.max(12, Math.hypot(S.W, S.H, S.L) * 0.8); cam.th = -0.8; cam.ph = 1.0; dirty = true;
+}
+const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+function pick(e) {
+  if (!S) return; const r = canvas.getBoundingClientRect();
+  v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, camera);
+  const hit = ray.intersectObjects(meshes, false)[0];
+  if (!hit) { $('#hover').textContent = 'Toca un bloque para ver qué es.'; return; }
+  const ud = hit.object.userData, o = S.offset || [0, 0, 0];
+  let x, y, z, id;
+  if (ud.real) { [x, y, z] = pickReal(hit); id = S.get(x, y, z); }
+  else { const j = Math.floor(hit.instanceId / ud.parts) * 3; x = ud.pts[j]; y = ud.pts[j + 1]; z = ud.pts[j + 2]; id = S.palette[ud.p]; }
+  $('#hover').textContent = `${id.replace('minecraft:', '')}  ·  x ${x + o[0]}, y ${y + o[1]}, z ${z + o[2]}`;
+}
+
+// ================= Cargar / mostrar =================
+function show(s, keepCam) {
+  S = s; ana = MC.analyze(s);
+  const cut = $('#cut'); cut.max = s.H - 1; cut.value = s.H - 1; cutY = null; $('#cutv').textContent = 'todo';
+  build(); if (!keepCam) frame();
+  $('#dims').textContent = $('#dims2').textContent = `${s.W} × ${s.H} × ${s.L}`;
+  $('#src').textContent = s.format ? `${s.name || 'archivo'} · ${s.format}${s.dataVersion ? ' · DataVersion ' + s.dataVersion : ''}` : `${s.name || 'construcción'} · creada con código`;
+  $('#total').textContent = ana.total.toLocaleString('es'); $('#types').textContent = ana.types;
+  renderAnalysis(); $('#msg').textContent = '';
+}
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function renderAnalysis() {
+  const a = ana, pct = v => (v * 100).toFixed(0) + ' %';
+  const dom = a.dominant ? a.dominant[1] : 0;
+  const rules = [
+    ['Bloque dominante', a.dominant ? `${MC.baseName(a.dominant[0])} · ${pct(dom)}` : '—', 'Ninguno por encima del 10 % (salvo pasto o agua)', a.dominant ? (dom <= 0.1 || /grass_block|water/.test(a.dominant[0])) : null],
+    ['Mezcla en superficie', pct(a.surfaceMix), 'Entre 30 y 40 % (o más en zonas naturales)', a.surfaceMix >= 0.3],
+    ['Bloques distintos por 8×8', a.variety8.toFixed(1), 'Entre 5 y 7', a.variety8 >= 5 && a.variety8 <= 7.5],
+    ['Simetría espejo X / Z', `${pct(a.symX)} / ${pct(a.symZ)}`, 'Mientras más baja, menos "robot"', Math.max(a.symX, a.symZ) < 0.5],
+  ];
+  $('#rules').innerHTML = rules.map(r => `<div class="rule ${r[3] == null ? '' : r[3] ? 'ok' : 'warn'}"><b>${esc(r[0])}</b><span class="big">${esc(r[1])}</span><small>${esc(r[2])}</small></div>`).join('');
+  const max = a.counts[0] ? a.counts[0][1] : 1;
+  $('#blist').innerHTML = a.counts.slice(0, 60).map(([id, n]) => { const inf = blockInfo(id); return `<li><i style="background:${esc(inf.color)}"></i><span class="nm" title="${esc(id)}">${esc(id.replace('minecraft:', ''))}</span><span class="bar"><em style="width:${(n / max * 100).toFixed(1)}%"></em></span><span class="n">${n.toLocaleString('es')}</span></li>`; }).join('') + (a.counts.length > 60 ? `<li class="more">y ${a.counts.length - 60} tipos más</li>` : '');
+}
+async function loadFile(f) {
+  try {
+    $('#msg').textContent = `Leyendo ${f.name}…`;
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const s = MC.parse(buf); s.name = f.name.replace(/\.(schem|schematic|nbt)$/i, '');
+    show(s); $('#fname').value = s.name; $('#cmd').textContent = cmd().text; tab('analisis');
+  } catch (e) { $('#msg').textContent = 'No pude leer el archivo: ' + e.message; }
+}
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+// Lobbies del proyecto guardados junto a la página (se abren con un botón o con #akipvp)
+const LOBBIES = { akipvp: { file: 'lobbies/AkiPvp_lobby.b64.txt', name: 'AkiPvp_lobby', t: 'Lobby AkiPvp' } };
+for (const [k, t] of [['bosque', 'Bosque'], ['desierto', 'Desierto'], ['taiga', 'Taiga'], ['jungla', 'Jungla'], ['cerezo', 'Cerezo'], ['sabana', 'Sabana'], ['badlands', 'Badlands'], ['bosque_oscuro', 'Bosque oscuro'], ['manglar', 'Manglar'], ['tundra', 'Tundra']]) LOBBIES['hg_' + k] = { file: `lobbies/hg_${k}.b64.txt`, name: 'hg_' + k, t, g: 'Juegos del Hambre' };
+LOBBIES.terreno_invernal = { file: 'lobbies/Terreno_Invernal.b64.txt', name: 'Terreno_Invernal', t: 'Terreno invernal 200x200 (pieza 1)', inv: 1 };
+LOBBIES.captura_190750 = { file: 'lobbies/captura_190750.b64.txt', name: 'captura_209-222-97-184-4567_20261213_190750', t: 'Captura 13 dic 19:07 (islas con dirigibles)', c: 1 };
+{ const box = $('#mapas'); if (box) { box.innerHTML = '<h2>Capturas del servidor</h2><div class="row" style="flex-wrap:wrap;gap:6px">' + Object.entries(LOBBIES).filter(([, L]) => L.c).map(([k, L]) => `<button data-lob="${k}">${L.t}</button>`).join('') + '</div><h2>Mapa invernal</h2><div class="row" style="flex-wrap:wrap;gap:6px">' + Object.entries(LOBBIES).filter(([, L]) => L.inv).map(([k, L]) => `<button data-lob="${k}">${L.t}</button>`).join('') + '</div><h2>Juegos del Hambre (10 mapas)</h2><div class="row" style="flex-wrap:wrap;gap:6px">' + Object.entries(LOBBIES).filter(([, L]) => L.g).map(([k, L]) => `<button data-lob="${k}">${L.t}</button>`).join('') + '</div>'; box.addEventListener('click', e => { const b = e.target.closest('[data-lob]'); if (b) openLobby(b.dataset.lob); }); } }
+async function openLobby(id) {
+  const L = LOBBIES[id]; if (!L) return;
+  try { $('#msg').textContent = 'Abriendo ' + L.name + '…'; const r = await fetch(L.file); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const bin = atob((await r.text()).trim()); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); const s = MC.parse(buf); s.name = L.name; show(s); $('#fname').value = s.name; $('#cmd').textContent = cmd().text; tab('analisis');
+  } catch (e) { $('#msg').textContent = 'No pude abrir ' + L.name + ': ' + e.message; }
+}
+$('#openAki') && $('#openAki').addEventListener('click', () => openLobby('akipvp'));
+{ const h = location.hash.replace('#', ''); if (!h || h === 'akipvp') setTimeout(() => openLobby('akipvp'), 300); else if (LOBBIES[h]) setTimeout(() => openLobby(h), 300); }
+host.addEventListener('dragover', e => { e.preventDefault(); host.classList.add('drop'); });
+host.addEventListener('dragleave', () => host.classList.remove('drop'));
+host.addEventListener('drop', e => { e.preventDefault(); host.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+$('#cut').addEventListener('input', e => { const v = +e.target.value; cutY = S && v >= S.H - 1 ? null : v; $('#cutv').textContent = cutY == null ? 'todo' : 'y ≤ ' + v; clearTimeout(build.t); build.t = setTimeout(build, 60); });
+$('#water').addEventListener('change', e => { showWater = e.target.checked; build(); });
+$('#reset').addEventListener('click', frame);
+
+// ================= Código =================
+const EX = {
+  plaza: `// Plaza de spawn orgánica: sigue las reglas del estudio
+// (mezcla de 3-6 bloques por material, hito descentrado, nada simétrico, objetos en racimos)
+seed(42);
+const R = 22;                                   // radio de la isla
+const piedra = mix({stone: 4, andesite: 3, cobblestone: 2, tuff: 1});
+const camino = mix({dirt_path: 5, coarse_dirt: 2, gravel: 1, packed_mud: 1});
+const pasto  = mix({grass_block: 12, moss_block: 1, podzol: 1});
+const suelo  = mix({polished_andesite: 4, stone_bricks: 3, cracked_stone_bricks: 1, mossy_stone_bricks: 1, andesite: 1});
+const P = {x: 4, z: -3, r: 7};                  // plaza fuera del centro
+const alto = {};
+for (let x = -R - 5; x <= R + 5; x++) for (let z = -R - 5; z <= R + 5; z++) {
+  const d = Math.hypot(x, z * 1.15) + (noise(x, z, 7) - 0.5) * 9;   // borde irregular
+  if (d > R) continue;
+  const dp = Math.hypot(x - P.x, z - P.z);
+  let h = Math.round(1 + noise(x, z, 9, 3) * 5 - (d / R) * 2);     // pendiente suave
+  if (dp < P.r + 2) h = dp < P.r ? 2 : Math.round((h + 2) / 2);
+  alto[x + ',' + z] = h;
+  const fondo = Math.round((R - d) * 0.7 + noise(x, z, 4, 9) * 4); // base de roca invertida
+  fill(x, -fondo, z, x, h - 1, z, piedra);
+  set(x, h, z, dp < P.r ? suelo : pasto);
+  if (dp >= P.r + 1 && rand() < 0.07) set(x, h + 1, z, pick(['short_grass', 'short_grass', 'poppy', 'dandelion', 'fern']));
+}
+const H = (x, z) => alto[x + ',' + z];
+
+// camino curvo desde la plaza hacia el borde
+for (let t = 0; t < 1; t += 0.01) {
+  const x = Math.round(P.x - t * 22 + Math.sin(t * 5) * 3), z = Math.round(P.z + 2 + t * 16);
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    const h = H(x + dx, z + dz);
+    if (h != null && Math.hypot(x + dx - P.x, z + dz - P.z) > P.r && rand() < 0.85) { set(x + dx, h, z + dz, camino); set(x + dx, h + 1, z + dz, 'air'); }
+  }
+}
+
+// fuente descentrada dentro de la plaza
+cylinder(P.x + 1, 3, P.z - 1, 2.4, 1, mix({stone_bricks: 3, mossy_stone_bricks: 1}), {hollow: true});
+cylinder(P.x + 1, 3, P.z - 1, 1.4, 1, 'water');
+fill(P.x + 1, 3, P.z - 1, P.x + 1, 5, P.z - 1, 'stone_brick_wall');
+set(P.x + 1, 6, P.z - 1, 'lantern');
+
+// farolas en posiciones irregulares
+for (const [x, z] of [[P.x - 6, P.z + 2], [P.x + 5, P.z + 5], [P.x + 6, P.z - 5]]) {
+  const h = H(x, z) ?? 2; fill(x, h + 1, z, x, h + 3, z, 'spruce_fence'); set(x, h + 4, z, 'lantern');
+}
+
+// hito: torre fuera del eje
+const T = {x: -9, z: -8}, th = H(-9, -8) ?? 3;
+cylinder(T.x, th + 1, T.z, 3, 14, mix({stone_bricks: 5, andesite: 2, cobblestone: 2, mossy_stone_bricks: 1}), {hollow: true});
+for (let i = 0; i < 5; i++) cylinder(T.x, th + 15 + i, T.z, 4.2 - i, 1, mix({dark_oak_planks: 3, spruce_planks: 2}));
+set(T.x, th + 20, T.z, 'lantern');
+for (const y of [5, 9, 12]) set(T.x + 3, th + y, T.z, 'glass_pane'), set(T.x, th + y + 1, T.z - 3, 'glass_pane');
+set(T.x + 1, th + 1, T.z + 3, 'air'); set(T.x + 1, th + 2, T.z + 3, 'air');
+
+// árboles en racimos
+function arbol(x, z) {
+  const h = H(x, z); if (h == null) return;
+  const t = randInt(4, 6), r = randInt(2, 3);
+  sphere(x, h + t, z, r, () => (rand() < 0.85 ? 'oak_leaves[persistent=true]' : null));
+  fill(x, h + 1, z, x, h + t, z, 'oak_log');
+}
+for (const [x, z] of [[-15, 6], [-12, 10], [-17, 11], [13, 10], [15, 13], [9, -16]]) arbol(x, z);
+
+// rocas en burbujas medio enterradas
+for (const [x, z, r] of [[16, -6, 2], [-4, 17, 1.6], [-18, -2, 1.8]]) { const h = H(x, z); if (h != null) sphere(x, h, z, r, piedra); }
+`,
+  casa: `// Casa medieval pequeña con tejado a dos aguas
+seed(3);
+const W = 9, L = 7;
+fill(0, 0, 0, W - 1, 0, L - 1, mix({cobblestone: 3, stone_bricks: 2, andesite: 1}));   // base
+walls(0, 1, 0, W - 1, 4, L - 1, mix({spruce_planks: 4, stripped_spruce_log: 1}));
+for (const [x, z] of [[0, 0], [W - 1, 0], [0, L - 1], [W - 1, L - 1]]) fill(x, 1, z, x, 4, z, 'spruce_log');
+fill(1, 1, 1, W - 2, 4, L - 2, 'air');
+set(4, 1, 0, 'spruce_door[half=lower,facing=south]'); set(4, 2, 0, 'spruce_door[half=upper,facing=south]');
+for (const x of [2, 6]) { set(x, 2, 0, 'glass_pane'); set(x, 2, L - 1, 'glass_pane'); }
+set(0, 2, 3, 'glass_pane'); set(W - 1, 2, 3, 'glass_pane');
+// tejado
+for (let i = 0; i < 4; i++) {
+  fill(-1, 5 + i, i - 1, W, 5 + i, i - 1, 'dark_oak_stairs[facing=south]');
+  fill(-1, 5 + i, L - i, W, 5 + i, L - i, 'dark_oak_stairs[facing=north]');
+  if (i < 3) { fill(0, 5 + i, i, 0, 5 + i, L - 1 - i, 'spruce_planks'); fill(W - 1, 5 + i, i, W - 1, 5 + i, L - 1 - i, 'spruce_planks'); }
+}
+fill(-1, 8, 3, W, 8, 3, 'dark_oak_slab[type=bottom]');
+// chimenea y detalles
+fill(6, 5, 4, 6, 10, 4, mix({bricks: 3, cobblestone: 1}));
+set(2, 1, 1, 'crafting_table'); set(6, 1, 5, 'barrel'); set(1, 1, 5, 'red_bed[part=foot]');
+set(3, 1, -1, 'oak_leaves[persistent=true]'); set(5, 1, -1, 'oak_leaves[persistent=true]'); set(-1, 1, 2, 'lantern');
+`,
+  isla: `// Isla flotante con cristales de amatista
+seed(7);
+for (let x = -14; x <= 14; x++) for (let z = -14; z <= 14; z++) {
+  const d = Math.hypot(x, z) + (noise(x, z, 5) - 0.5) * 6;
+  if (d > 12) continue;
+  const hondo = Math.round((12 - d) * 1.1 + noise(x, z, 3, 2) * 5);
+  fill(x, -hondo, z, x, -1, z, mix({stone: 5, andesite: 2, dirt: 2, calcite: 1}));
+  set(x, 0, z, d > 10 ? 'coarse_dirt' : mix({grass_block: 8, moss_block: 1}));
+}
+sphere(3, 1, -2, 3, mix({amethyst_block: 3, budding_amethyst: 1}), {half: true});
+set(3, 5, -2, 'amethyst_cluster');
+cylinder(-4, 1, 3, 1, 6, 'birch_log');
+sphere(-4, 7, 3, 3, () => (rand() < 0.8 ? 'birch_leaves[persistent=true]' : null));
+`,
+  vacio: `// Escribe aquí tu construcción. (0,0,0) es donde estarás parado al hacer //paste.
+// set(x,y,z,'bloque')                      un bloque (acepta estados: 'oak_stairs[facing=north]')
+// fill(x1,y1,z1,x2,y2,z2,'bloque')         caja sólida
+// walls(...) / hollow(...)                 solo paredes / caja hueca
+// sphere(cx,cy,cz,r,'bloque',{hollow,half,ry})   cylinder(cx,cy,cz,r,alto,'bloque',{hollow})
+// line(x1,y1,z1,x2,y2,z2,'bloque')         replace('de','a')   get(x,y,z)   top(x,z)
+// mix({stone:5, andesite:3})               mezcla aleatoria con pesos
+// noise(x,z,escala,semilla) -> 0..1        rand()  randInt(a,b)  pick([...])  seed(n)
+// Un bloque también puede ser una lista ['a','b'] o una función (x,y,z) => 'bloque' | null
+fill(0, 0, 0, 4, 0, 4, mix({stone: 3, andesite: 2, cobblestone: 1}));
+`,
+};
+const ed = $('#code');
+try { ed.value = localStorage.getItem('mc-code') || EX.plaza; } catch { ed.value = EX.plaza; }
+ed.addEventListener('input', () => { try { localStorage.setItem('mc-code', ed.value); } catch {} });
+ed.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const s = ed.selectionStart; ed.setRangeText('  ', s, ed.selectionEnd, 'end'); }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+});
+$('#ex').addEventListener('change', e => { if (EX[e.target.value]) { ed.value = EX[e.target.value]; try { localStorage.setItem('mc-code', ed.value); } catch {} run(); } e.target.value = ''; });
+function run() {
+  const out = $('#log'); out.textContent = ''; const logs = [];
+  try {
+    const t0 = performance.now();
+    const s = MC.runCode(ed.value, 1, (...a) => logs.push(a.join(' ')));
+    s.name = $('#fname').value || 'construccion';
+    show(s, !!S && S.format == null && S.W === s.W && S.H === s.H && S.L === s.L);
+    out.textContent = [...logs, `Listo en ${Math.round(performance.now() - t0)} ms · ${s.W}×${s.H}×${s.L}`].join('\n');
+    out.className = '';
+  } catch (e) { out.textContent = 'Error: ' + e.message; out.className = 'err'; }
+}
+$('#run').addEventListener('click', run);
+
+// ================= Pedirle la construcción a Claude =================
+const API_DOC = EX.vacio.split('\n').filter(l => l.startsWith('//')).join('\n');
+const RULES = `Reglas para que no se vea "robot" (estudio de 11 lobbies profesionales): simetría baja (evita espejos perfectos); en la superficie mezcla 30-40 % de variantes; 5-7 bloques distintos por cada 8x8; cada material como familia de 3-6 bloques mezclados con mix() y ninguno por encima del 10 % salvo pasto o agua; máximo 3 familias de color; rocas en burbujas o estratos; bordes del terreno escondidos o irregulares; pendiente mayor a 1 fuera de la plaza; objetos en racimos; el hito principal descentrado.`;
+let sample = null;
+(async () => { try { sample = await window.claude?.use?.('sample'); } catch {} if (sample) $('#askbox').hidden = false; })();
+$('#ask').addEventListener('click', async () => {
+  const q = $('#prompt').value.trim(); if (!q || !sample) return;
+  const btn = $('#ask'); btn.disabled = true; btn.textContent = 'Pensando…'; $('#log').textContent = ''; $('#log').className = '';
+  const input = `Eres un constructor experto de Minecraft (Java 1.20+). Escribe SOLO código JavaScript (sin explicaciones, sin \`\`\`) que use esta API para crear la construcción pedida. Usa nombres de bloque de Java Edition y estados cuando importe (escaleras con facing/half, losas con type, hojas con persistent=true). Tamaño razonable: hasta 120 bloques por lado. (0,0,0) es el punto de pegado, el suelo está en y=0.\n\nAPI:\n${API_DOC}\n\n${RULES}\n\nCódigo actual del editor (puedes modificarlo si el pedido es un cambio):\n${ed.value.slice(0, 6000)}\n\nPedido: ${q}`;
+  try {
+    const r = await sample(input, { modelTier: 'complex', onText: ({ text }) => { $('#log').textContent = text.slice(-400); } });
+    let code = r.text.trim().replace(/^```[a-z]*\n?/i, '').replace(/```\s*$/, '');
+    ed.value = code; try { localStorage.setItem('mc-code', code); } catch {}
+    run();
+  } catch (e) { $('#log').textContent = e.code === 'not_granted' ? 'Claude no está disponible en esta vista.' : 'No se pudo: ' + (e.message || e.code); $('#log').className = 'err'; if (e.code === 'not_granted') $('#askbox').hidden = true; }
+  btn.disabled = false; btn.textContent = 'Pedir a Claude';
+});
+
+// ================= Exportar =================
+let downloads = null;
+(async () => { try { downloads = await window.claude?.use?.('downloads'); } catch {} $('#dlnote').textContent = downloads ? '' : 'La descarga no está disponible en esta vista; abre la página en claude.ai.'; })();
+function cmd() { const n = ($('#fname').value || 'construccion').replace(/[^\w\-]+/g, '_'); return { n, text: `//schem load ${n}\n//paste -a` }; }
+$('#fname').addEventListener('input', () => { $('#cmd').textContent = cmd().text; });
+$('#export').addEventListener('click', async () => {
+  if (!S) return; const st = $('#xstatus');
+  if (!downloads) { st.textContent = 'La descarga no está disponible aquí.'; return; }
+  const { n } = cmd(), version = +$('#fmt').value, dataVersion = +$('#dv').value;
+  try {
+    S.name = n;
+    const gz = MC.exportSchem(S, { version, dataVersion });
+    const z = MC.zip([{ name: n + '.schem', data: gz }]);
+    await downloads.save({ filename: n + '.zip', data: z });
+    st.textContent = `Guardado ${n}.zip (${(gz.length / 1024).toFixed(1)} KB). Descomprímelo y pon ${n}.schem en la carpeta de schematics de WorldEdit.`;
+  } catch (e) { st.textContent = e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo guardar: ' + (e.message || e.code); }
+});
+$('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(cmd().text); $('#copy').textContent = 'Copiado'; setTimeout(() => ($('#copy').textContent = 'Copiar'), 1500); } catch { $('#copy').textContent = 'Selecciónalo y copia'; } });
+
+// ================= Pestañas =================
+function tab(name) { document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === name)); document.querySelectorAll('.pane').forEach(p => (p.hidden = p.id !== 'p-' + name)); }
+document.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
+tab('codigo');
+$('#cmd').textContent = cmd().text;
+run();
+}
+</script>
+</body></html>

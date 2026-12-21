@@ -1,0 +1,471 @@
+# Armas WW2. Cada arma: id -> valores. Despues de editar usa /armas recargar.
+# tipo: pistola sub fusil asalto ametralladora francotirador escopeta cohete granada llamas cuerpo
+# modo: semi (1 disparo por clic), auto (rafaga de 'rafaga' disparos por clic), cerrojo (semi lento), melee
+# dano en puntos de vida (2 = 1 corazon). dispersion en grados. cadencia en ticks. recarga en ticks.
+# zoom: 1.0 sin zoom, hasta 2.0 maximo. municion: tipo que consume cuando municion.modo = inventario.
+armas:
+  kar98k:
+    nombre: "Karabiner 98k"
+    tipo: fusil
+    modo: cerrojo
+    dano: 12
+    alcance: 90
+    dispersion: 1.2
+    dispersion-apuntando: 0.15
+    cadencia: 32
+    cargador: 5
+    recarga: 70
+    municion: rifle
+    zoom: 1.25
+  kar98k_zf:
+    nombre: "Kar98k con mira ZF41"
+    tipo: francotirador
+    modo: cerrojo
+    dano: 14
+    alcance: 120
+    dispersion: 1.2
+    dispersion-apuntando: 0.05
+    cadencia: 36
+    cargador: 5
+    recarga: 70
+    municion: rifle
+    zoom: 2.0
+  springfield:
+    nombre: "Springfield M1903A4"
+    tipo: francotirador
+    modo: cerrojo
+    dano: 15
+    alcance: 120
+    dispersion: 1.2
+    dispersion-apuntando: 0.05
+    cadencia: 36
+    cargador: 5
+    recarga: 70
+    municion: rifle
+    zoom: 2.0
+  mosin:
+    nombre: "Mosin-Nagant"
+    tipo: fusil
+    modo: cerrojo
+    dano: 12
+    alcance: 90
+    dispersion: 1.3
+    dispersion-apuntando: 0.2
+    cadencia: 30
+    cargador: 5
+    recarga: 70
+    municion: rifle
+    zoom: 1.25
+  lee_enfield:
+    nombre: "Lee-Enfield No.4"
+    tipo: fusil
+    modo: cerrojo
+    dano: 11
+    alcance: 90
+    dispersion: 1.2
+    dispersion-apuntando: 0.2
+    cadencia: 22
+    cargador: 10
+    recarga: 80
+    municion: rifle
+    zoom: 1.25
+  arisaka:
+    nombre: "Arisaka Tipo 99"
+    tipo: fusil
+    modo: cerrojo
+    dano: 11
+    alcance: 90
+    dispersion: 1.3
+    dispersion-apuntando: 0.2
+    cadencia: 30
+    cargador: 5
+    recarga: 70
+    municion: rifle
+    zoom: 1.25
+  m1_garand:
+    nombre: "M1 Garand"
+    tipo: fusil
+    modo: semi
+    dano: 9
+    alcance: 85
+    dispersion: 1.5
+    dispersion-apuntando: 0.3
+    cadencia: 6
+    cargador: 8
+    recarga: 55
+    municion: rifle
+    zoom: 1.25
+  svt40:
+    nombre: "SVT-40"
+    tipo: fusil
+    modo: semi
+    dano: 8.5
+    alcance: 85
+    dispersion: 1.8
+    dispersion-apuntando: 0.4
+    cadencia: 6
+    cargador: 10
+    recarga: 60
+    municion: rifle
+    zoom: 1.25
+  mp40:
+    nombre: "MP 40"
+    tipo: sub
+    modo: auto
+    dano: 4.5
+    alcance: 45
+    dispersion: 4
+    dispersion-apuntando: 2
+    cadencia: 2
+    cargador: 32
+    recarga: 55
+    municion: pistola
+    rafaga: 3
+    zoom: 1.15
+  thompson:
+    nombre: "Thompson M1A1"
+    tipo: sub
+    modo: auto
+    dano: 5
+    alcance: 45
+    dispersion: 4
+    dispersion-apuntando: 2
+    cadencia: 2
+    cargador: 30
+    recarga: 55
+    municion: pistola
+    rafaga: 3
+    zoom: 1.15
+  ppsh41:
+    nombre: "PPSh-41"
+    tipo: sub
+    modo: auto
+    dano: 4.5
+    alcance: 45
+    dispersion: 4.5
+    dispersion-apuntando: 2.5
+    cadencia: 2
+    cargador: 71
+    recarga: 75
+    municion: pistola
+    rafaga: 4
+    zoom: 1.15
+  sten:
+    nombre: "Sten Mk II"
+    tipo: sub
+    modo: auto
+    dano: 4
+    alcance: 40
+    dispersion: 4
+    dispersion-apuntando: 2
+    cadencia: 2
+    cargador: 32
+    recarga: 50
+    municion: pistola
+    rafaga: 3
+    zoom: 1.15
+  m3:
+    nombre: "M3 Grease Gun"
+    tipo: sub
+    modo: auto
+    dano: 5
+    alcance: 40
+    dispersion: 4
+    dispersion-apuntando: 2
+    cadencia: 3
+    cargador: 30
+    recarga: 55
+    municion: pistola
+    rafaga: 3
+    zoom: 1.15
+  stg44:
+    nombre: "StG 44"
+    tipo: asalto
+    modo: auto
+    dano: 6.5
+    alcance: 75
+    dispersion: 2.5
+    dispersion-apuntando: 1
+    cadencia: 2
+    cargador: 30
+    recarga: 60
+    municion: rifle
+    rafaga: 3
+    zoom: 1.25
+  fg42:
+    nombre: "FG 42"
+    tipo: asalto
+    modo: auto
+    dano: 7
+    alcance: 75
+    dispersion: 3
+    dispersion-apuntando: 1.2
+    cadencia: 2
+    cargador: 20
+    recarga: 65
+    municion: rifle
+    rafaga: 3
+    zoom: 1.25
+  bar:
+    nombre: "BAR M1918"
+    tipo: ametralladora
+    modo: auto
+    dano: 7.5
+    alcance: 80
+    dispersion: 3
+    dispersion-apuntando: 1.5
+    cadencia: 3
+    cargador: 20
+    recarga: 75
+    municion: rifle
+    rafaga: 3
+    zoom: 1.25
+  bren:
+    nombre: "Bren Mk II"
+    tipo: ametralladora
+    modo: auto
+    dano: 7
+    alcance: 80
+    dispersion: 3
+    dispersion-apuntando: 1.5
+    cadencia: 3
+    cargador: 30
+    recarga: 80
+    municion: rifle
+    rafaga: 4
+    zoom: 1.25
+  dp28:
+    nombre: "DP-28"
+    tipo: ametralladora
+    modo: auto
+    dano: 6.5
+    alcance: 75
+    dispersion: 4
+    dispersion-apuntando: 2
+    cadencia: 3
+    cargador: 47
+    recarga: 120
+    municion: rifle
+    rafaga: 5
+    zoom: 1.25
+  mg42:
+    nombre: "MG 42"
+    tipo: ametralladora
+    modo: auto
+    dano: 5.5
+    alcance: 80
+    dispersion: 5
+    dispersion-apuntando: 3
+    cadencia: 2
+    cargador: 100
+    recarga: 160
+    municion: ametralladora
+    rafaga: 6
+    zoom: 1.2
+  m1911:
+    nombre: "Colt M1911"
+    tipo: pistola
+    modo: semi
+    dano: 6
+    alcance: 40
+    dispersion: 2.5
+    dispersion-apuntando: 1
+    cadencia: 4
+    cargador: 7
+    recarga: 40
+    municion: pistola
+    zoom: 1.1
+  luger_p08:
+    nombre: "Luger P08"
+    tipo: pistola
+    modo: semi
+    dano: 5.5
+    alcance: 40
+    dispersion: 2.5
+    dispersion-apuntando: 1
+    cadencia: 4
+    cargador: 8
+    recarga: 40
+    municion: pistola
+    zoom: 1.1
+  walther_p38:
+    nombre: "Walther P38"
+    tipo: pistola
+    modo: semi
+    dano: 5.5
+    alcance: 40
+    dispersion: 2.5
+    dispersion-apuntando: 1
+    cadencia: 4
+    cargador: 8
+    recarga: 40
+    municion: pistola
+    zoom: 1.1
+  tokarev:
+    nombre: "Tokarev TT-33"
+    tipo: pistola
+    modo: semi
+    dano: 5.5
+    alcance: 40
+    dispersion: 2.5
+    dispersion-apuntando: 1
+    cadencia: 4
+    cargador: 8
+    recarga: 40
+    municion: pistola
+    zoom: 1.1
+  webley:
+    nombre: "Webley Mk VI"
+    tipo: pistola
+    modo: semi
+    dano: 7
+    alcance: 40
+    dispersion: 2.5
+    dispersion-apuntando: 1
+    cadencia: 6
+    cargador: 6
+    recarga: 70
+    municion: pistola
+    zoom: 1.1
+  escopeta:
+    nombre: "Winchester M1897 (trinchera)"
+    tipo: escopeta
+    modo: semi
+    dano: 2.2
+    alcance: 25
+    dispersion: 7
+    dispersion-apuntando: 5
+    cadencia: 20
+    cargador: 5
+    recarga: 80
+    municion: cartucho
+    zoom: 1.1
+    perdigones: 8
+  lanzallamas:
+    nombre: "Lanzallamas M2"
+    tipo: llamas
+    modo: auto
+    dano: 1.5
+    alcance: 8
+    dispersion: 0
+    dispersion-apuntando: 0
+    cadencia: 2
+    cargador: 200
+    recarga: 120
+    municion: combustible
+    rafaga: 8
+  bazooka:
+    nombre: "Bazooka M1"
+    tipo: cohete
+    modo: semi
+    dano: 18
+    alcance: 120
+    cadencia: 40
+    cargador: 1
+    recarga: 90
+    municion: cohete
+    zoom: 1.2
+    radio: 4.5
+    velocidad: 1.8
+  panzerfaust:
+    nombre: "Panzerfaust 60"
+    tipo: cohete
+    modo: semi
+    dano: 20
+    alcance: 100
+    cadencia: 50
+    cargador: 1
+    recarga: 100
+    municion: cohete
+    zoom: 1.2
+    radio: 4.5
+    velocidad: 1.6
+  panzerschreck:
+    nombre: "Panzerschreck"
+    tipo: cohete
+    modo: semi
+    dano: 19
+    alcance: 120
+    cadencia: 45
+    cargador: 1
+    recarga: 100
+    municion: cohete
+    zoom: 1.2
+    radio: 4.5
+    velocidad: 1.8
+  piat:
+    nombre: "PIAT"
+    tipo: cohete
+    modo: semi
+    dano: 17
+    alcance: 100
+    cadencia: 45
+    cargador: 1
+    recarga: 100
+    municion: cohete
+    zoom: 1.2
+    radio: 4
+    velocidad: 1.5
+  stielhandgranate:
+    nombre: "Stielhandgranate"
+    tipo: granada
+    modo: semi
+    dano: 16
+    cadencia: 20
+    cargador: 1
+    recarga: 0
+    radio: 5
+    mecha: 50
+    efecto: explosiva
+  mk2:
+    nombre: "Granada Mk 2"
+    tipo: granada
+    modo: semi
+    dano: 16
+    cadencia: 20
+    cargador: 1
+    recarga: 0
+    radio: 5
+    mecha: 50
+    efecto: explosiva
+  granada_humo:
+    nombre: "Granada de humo"
+    tipo: granada
+    modo: semi
+    dano: 0
+    cadencia: 20
+    cargador: 1
+    recarga: 0
+    mecha: 20
+    efecto: humo
+    duracion: 200
+  molotov:
+    nombre: "Coctel Molotov"
+    tipo: granada
+    modo: semi
+    dano: 3
+    cadencia: 20
+    cargador: 1
+    recarga: 0
+    radio: 3
+    mecha: 0
+    efecto: fuego
+    duracion: 100
+  cuchillo:
+    nombre: "Cuchillo de trinchera"
+    tipo: cuerpo
+    modo: melee
+    dano: 5
+    velocidad-ataque: -1.0
+  bayoneta:
+    nombre: "Bayoneta"
+    tipo: cuerpo
+    modo: melee
+    dano: 5.5
+    velocidad-ataque: -1.2
+  pala:
+    nombre: "Pala de trinchera"
+    tipo: cuerpo
+    modo: melee
+    dano: 5
+    velocidad-ataque: -2.0

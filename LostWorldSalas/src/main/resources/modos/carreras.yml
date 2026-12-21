@@ -1,0 +1,16 @@
+# Carreras de carros (fase 6). Desactivado hasta que se adapte a salas.
+id: carreras
+activo: false
+preparar-mundo: true
+clase: carreras
+nombre: "&e&lCarreras"
+descripcion:
+  - "&7Carreras estilo kart con poderes."
+icono: { material: MINECART }
+mundo: world_carreras
+jugadores: { min: 1, max: 8 }
+duracion: 600
+mapas: {}
+# Mientras no este en salas, "Jugar" usa las colas de /carrera de LostWorldCarros.
+externo:
+  comando: "carrera jugar"

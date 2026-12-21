@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 19x13x15
+bloques: 1078
+grupo: comercio
+descripcion: 'Tienda de esquina (C): Local con vitrinas, toldo rojo y vivienda arriba'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 7.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 5.5]
+  yaw: 180.0

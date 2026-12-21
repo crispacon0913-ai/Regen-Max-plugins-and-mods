@@ -1,0 +1,85 @@
+# ==========================================================
+#  PracticeArena Lite: hasta 7 modalidades, las que tu elijas.
+#  Vienen 7 listas para jugar: sword, axe, uhc, netheriteop, potpvp, mace, crystal.
+#     /practice kit delete <modo>                  (quita un modo para dejar sitio)
+#     /practice kit create <nombre> [plantilla]    (modo nuevo; plantilla = uno de los 7 de arriba)
+#     /practice kit save <modo>                    (items desde tu inventario + armadura + offhand)
+#     /practice kit reset <modo>                   (vuelve a los items de fabrica, solo plantillas)
+#  Si aqui hay mas de 7 modos, solo se cargan los 7 primeros (modos ilimitados: version Pro, /practice pro).
+#  Aqui estan las REGLAS de cada kit (que se puede y que no). Tambien se cambian en el juego con
+#     /practice kit set <kit> <atributo> <valor>     y se revisan con /practice kit info <kit>
+#
+#  gamemode           : SURVIVAL / ADVENTURE
+#  natural-regen      : regeneracion natural por hambre (false = estilo UHC)
+#  hunger             : si baja el hambre durante la pelea
+#  placeable          : si se pueden poner bloques (por defecto: true si breakable != NONE).
+#                       Solo dentro del cuboide de la arena.
+#  breakable-blocks / explodable-blocks :
+#      NONE   = nada se rompe / explota
+#      ALL    = toda la arena (menos el borde si protect-border: true)
+#      PLACED = solo bloques puestos por jugadores en esa partida
+#      [COBWEB, OAK_PLANKS] = lista de materiales
+#  protect-border     : true = el borde del cuboide (paredes, piso y techo) nunca se rompe ni explota
+#                       (grosor en config.yml > arenas.border-thickness)
+#  unbreakable-blocks : materiales que nunca se rompen ni explotan (salvo si los puso un jugador)
+#  arena-group        : grupo de arenas donde se juega este kit. Si no lo pones, es el nombre del kit.
+#                       Marca las arenas con /practice arena group ARENA add GRUPO.
+#                       Si ninguna arena tiene ese grupo, el kit usa las arenas generales (sin grupo).
+#  ender-pearls       : si se pueden lanzar perlas
+#  fall-damage        : si hay dano de caida
+#  item-drop          : si se pueden soltar items (Q) durante la pelea
+#  death-drops        : al morir, soltar todo el inventario para que el que mato recoja gaps, flechas, etc.
+#                       NEVER (nunca) o ALWAYS (siempre).
+#                       Cada arena puede cambiarlo con /practice arena drops ARENA (o en /practice arena menu).
+#  Todo lo que cambie en la arena se regenera al terminar cada ronda.
+#
+#  Presets rapidos (no tocan los items): /practice kit preset KIT nobuild|build|crystal|crystal-placed
+#      crystal        = poner bloques + romper y explotar TODA la arena, menos el borde
+#      crystal-placed = solo se rompe / explota lo que pusieron los jugadores
+# ==========================================================
+kits:
+  sword:
+    display: "<aqua>Sword"
+    icon: DIAMOND_SWORD
+    natural-regen: true
+    hunger: false
+  axe:
+    display: "<gold>Axe"
+    icon: DIAMOND_AXE
+    natural-regen: true
+    hunger: false
+  uhc:
+    display: "<yellow>UHC"
+    icon: GOLDEN_APPLE
+    natural-regen: false
+    hunger: true
+    placeable: true
+    breakable-blocks: PLACED
+    explodable-blocks: PLACED
+    arena-group: uhc
+  netheriteop:
+    display: "<dark_purple>Netherite OP"
+    icon: NETHERITE_SWORD
+    natural-regen: true
+    hunger: false
+  potpvp:
+    display: "<red>Pot PvP"
+    icon: SPLASH_POTION
+    natural-regen: true
+    hunger: false
+  mace:
+    display: "<light_purple>Mace"
+    icon: MACE
+    natural-regen: true
+    hunger: false
+  crystal:
+    display: "<light_purple>Crystal"
+    icon: END_CRYSTAL
+    natural-regen: true
+    hunger: true
+    placeable: true
+    breakable-blocks: ALL
+    explodable-blocks: ALL
+    protect-border: true
+    unbreakable-blocks: [BEDROCK, BARRIER]
+    arena-group: crystal

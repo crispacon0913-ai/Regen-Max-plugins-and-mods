@@ -1,0 +1,34 @@
+# Battle Royale en ciudad (500 x 500). Lo juega LostWorldBR (clase br): avion, paracaidas, loot, zona que cierra.
+# El loot, las fases de la zona y la vida se cambian en plugins/LostWorldBR/config.yml.
+id: br
+activo: true
+clase: br
+nombre: "&c&lBattle Royale"
+descripcion:
+  - "&7Salta del avion sobre la ciudad,"
+  - "&7busca armas y sobrevive."
+  - "&7Ultimo en pie gana."
+icono:
+  material: FIREWORK_ROCKET
+  modelo: ""
+mundo: world_br
+jugadores: { min: 2, max: 40 }
+duracion: 1800
+mapas:
+  ciudad: {}
+oficial:
+  salas-max: 2
+  auto-empezar: 45
+  practica-solo: false
+reglas: {}
+# 0.29.0: modo normal del menu. Al darle entras a la plataforma de espera (solo el item de salir, sin "listo"),
+# y arranca solo al llenarse o a los 45 s con el minimo de jugadores.
+solo-evento: false
+sala-simple: true
+item-salir: false
+ajustes-host:
+  # Vidas: 1 = normal (10 corazones), 2 = doble barra, 3 = triple...
+  vida: { min: 1, max: 4, paso: 1, por-defecto: 2 }
+limites:
+  entidades: 400
+  margen: 12

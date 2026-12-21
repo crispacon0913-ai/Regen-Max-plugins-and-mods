@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "regenmaxarms:gun_parts",
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:tripwire_hook",
+    "C": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "PPP",
+    "ITC",
+    "I  "
+  ],
+  "result": {
+    "id": "regenmaxarms:xr4",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 21x16x20
+bloques: 1599
+grupo: civico
+descripcion: 'Comisaria (C): Azul y gris con farol sobre la entrada'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

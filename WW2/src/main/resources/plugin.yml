@@ -1,0 +1,24 @@
+name: WW2
+version: '${project.version}'
+main: com.lostworld.ww2.WW2Plugin
+api-version: '1.21'
+authors: [RegenMaxDev]
+description: Vehiculos de guerra de Lost World (aviones, helicopteros, tanques y torretas) hechos con displays, y sets de guerra.
+softdepend: [LostWorldPractice, LostWorldSalas]
+
+commands:
+  ww2:
+    description: Administracion de los sets de guerra y vehiculos
+    permission: ww2.admin
+  batalla:
+    description: Unirse o salir de los eventos de WW2
+    aliases: [bt]
+    permission: ww2.jugar
+
+permissions:
+  ww2.jugar:
+    description: Unirse a los eventos de WW2 con /batalla
+    default: true
+  ww2.admin:
+    description: Crear vehiculos, sets de guerra y probarlos
+    default: op

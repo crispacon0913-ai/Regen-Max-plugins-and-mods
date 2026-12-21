@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "lobbyscan",
+	"version": "${version}",
+	"name": "LobbyScan",
+	"description": "Captura las construcciones que tu cliente ya tiene cargadas (ideal junto a Freecam) y las exporta como .schem (Sponge v3) para WorldEdit.",
+	"authors": ["RegenMaxDev"],
+	"license": "All Rights Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.lobbyscan.LobbyScanClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"freecam": "*"
+	}
+}

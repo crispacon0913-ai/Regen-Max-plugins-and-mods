@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "regenmaxarms-test",
+  "version": "1.0.0",
+  "name": "RegenMax Arms tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.regenmax.arms.test.ArmsClientTest"]
+  },
+  "depends": {"regenmaxarms": "*"}
+}

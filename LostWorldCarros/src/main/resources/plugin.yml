@@ -1,0 +1,28 @@
+name: LostWorldCarros
+version: '${project.version}'
+main: com.lostworld.carros.LostWorldCarros
+api-version: '1.21.10'
+softdepend: [LostWorldSalas]
+author: RegenMaxDev
+description: Carros conducibles, Rocket League y carreras con poderes
+commands:
+  carro:
+    description: Carros. /carro ayuda
+    aliases: [carros]
+  lobby:
+    description: Menu del lobby. /lobby
+    aliases: [modalidades]
+  rl:
+    description: Rocket League. /rl
+    aliases: [rocket, rocketleague]
+  carrera:
+    description: Carreras estilo kart con poderes. /carrera
+    aliases: [carreras, kart]
+  construir:
+    description: Construye canchas y arenas. /construir
+    aliases: [obras]
+permissions:
+  lwcarros.admin:
+    default: op
+  lwcarros.usar:
+    default: true

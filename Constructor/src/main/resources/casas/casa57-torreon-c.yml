@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 25x22x20
+bloques: 2065
+grupo: medieval
+descripcion: 'Torreon de piedra (C): Casa fuerte con dos torres, almenas y reja'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

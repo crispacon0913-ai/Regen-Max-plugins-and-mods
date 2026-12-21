@@ -1,0 +1,369 @@
+# =====================================================================
+#  Misiones de trims, almas, tienda y forja (LostWorldPractice v2.2.2)
+#  Guia: GUIA-PANEL.md. Despues de editar: /practice reload
+# =====================================================================
+
+enabled: true
+
+# ---------------- economia: como se ganan almas ----------------
+# (v1.17: reemplaza a la vieja seccion 'almas:', que ya no se usa)
+economia:
+  por-partida: 1              # por terminar una partida (duelos, party, SkyWars, eventos)
+  por-victoria: 3             # extra al ganarla
+  por-kill: 1                 # kill dentro de una partida
+  por-kill-ffa: 1             # kill en una arena FFA
+  ffa-mismo-rival-segundos: 120   # matar al mismo jugador otra vez antes de esto no da almas (anti-farmeo)
+  partida-minima-segundos: 30 # una partida mas corta que esto no paga (evita rendirse para farmear)
+  max-diarias: 150            # tope de almas ganadas jugando por dia (0 = sin tope). Se reinicia a medianoche.
+  primera-victoria: 20        # bono por la primera victoria del dia (no cuenta para el tope)
+  inicial: 0                  # almas con las que empieza cada jugador nuevo
+  # Multiplicadores por permiso (se usa el mayor). Tambien suben el tope diario.
+  # Para un fin de semana de almas dobles: /rango permiso default add <permiso> y quitalo al terminar.
+  multiplicadores:
+    vip:   { permiso: practice.almas.vip,   valor: 1.25 }
+    mvp:   { permiso: practice.almas.mvp,   valor: 1.5 }
+    elite: { permiso: practice.almas.elite, valor: 2.0 }
+  mensaje-tope: "<gray>Llegaste al tope de <aqua>{tope} almas</aqua> de hoy. Mañana ganas más, o con rango ganas hasta el doble."
+
+# ---------------- rangos ----------------
+# Un rango desbloquea TODOS los patrones de su rareza y de las de abajo, comunes incluidos (sin comprar la mision).
+# Los tintes NO vienen con el rango: se compran con almas.
+# Los legendarios nunca se desbloquean por rango: solo con su mision.
+rangos:
+  poco_comun: practice.trims.vip
+  raro: practice.trims.leyenda
+  epico: practice.trims.mitico
+
+# ---------------- misiones (una por patron) ----------------
+# precio: almas para comprar (activar) la mision. precio 0 y sin requisitos = gratis para todos.
+# requisitos (todos a la vez):
+#   ffa_kills, nethpot_kills, crystal_kills, uhc_kills, kills (en partidas), partidas,
+#   unranked_wins, ranked_wins, sw_wins, eventos_jugados, eventos_ganados
+#       -> cuentan desde que compras la mision
+#   ffa_racha, crystal_racha, uhc_racha, nethpot_racha (kills seguidas), elo (global), uhc_p4 (1 = armadura completa Proteccion IV en UHC FFA)
+#       -> se cumplen en el momento (despues de comprarla)
+misiones:
+  # Comunes: ya no hay patrones gratis. Son baratos y faciles para que todos empiecen.
+  sentry:    { rareza: comun, precio: 40,        requisitos: { partidas: 15 },         texto: "Juega 15 partidas" }
+  dune:      { rareza: comun, precio: 50,        requisitos: { kills: 20 },            texto: "Haz 20 kills en partidas" }
+  coast:     { rareza: comun, precio: 50,        requisitos: { ffa_kills: 25 },        texto: "Haz 25 kills en cualquier FFA" }
+  wild:      { rareza: comun, precio: 60,        requisitos: { unranked_wins: 10 },    texto: "Gana 10 partidas unranked" }
+  shaper:    { rareza: comun, precio: 70,        requisitos: { partidas: 40 },         texto: "Juega 40 partidas" }
+  # Poco comunes
+  tide:      { rareza: poco_comun, precio: 150,  requisitos: { ffa_kills: 75 },        texto: "75 kills en cualquier FFA" }
+  snout:     { rareza: poco_comun, precio: 150,  requisitos: { unranked_wins: 40 },    texto: "Gana 40 partidas unranked" }
+  rib:       { rareza: poco_comun, precio: 180,  requisitos: { sw_wins: 10 },          texto: "Gana 10 partidas de SkyWars" }
+  wayfinder: { rareza: poco_comun, precio: 180,  requisitos: { eventos_jugados: 10 },  texto: "Juega 10 eventos" }
+  # Raros
+  ward:      { rareza: raro, precio: 400,        requisitos: { ffa_racha: 15 },        texto: "Racha de 15 kills seguidas en FFA" }
+  raiser:    { rareza: raro, precio: 400,        requisitos: { ranked_wins: 75 },      texto: "Gana 75 partidas ranked" }
+  host:      { rareza: raro, precio: 450,        requisitos: { nethpot_kills: 300 },   texto: "300 kills en NethPot FFA" }
+  flow:      { rareza: raro, precio: 500,        requisitos: { elo: 1300, ranked_wins: 30 }, texto: "Llega a Diamante (1300 ELO global) y gana 30 ranked" }
+  # Epicos
+  bolt:      { rareza: epico, precio: 900,       requisitos: { uhc_p4: 1, uhc_kills: 100 }, texto: "100 kills en UHC FFA y arma una armadura completa Proteccion IV" }
+  spire:     { rareza: epico, precio: 1000,      requisitos: { crystal_racha: 25 },    texto: "Racha de 25 kills seguidas en Crystal FFA" }
+  vex:       { rareza: epico, precio: 1200,      requisitos: { elo: 1900, ranked_wins: 100 }, texto: "Llega a LT3 (1900 ELO global) y gana 100 ranked" }
+  # Legendarios (solo con mision, nunca por rango)
+  eye:       { rareza: legendario, precio: 3000, requisitos: { ffa_kills: 1500, ffa_racha: 35 }, texto: "1500 kills en FFA y una racha de 35" }
+  silence:   { rareza: legendario, precio: 3500, requisitos: { eventos_ganados: 1, elo: 2000 }, texto: "Gana un evento y llega a HT3 (2000 ELO global)" }
+
+# ---------------- tintes (el color / material del trim) ----------------
+# Se compran una vez con almas y sirven con todos los patrones. 0 = gratis.
+tintes:
+  quartz: 50
+  iron: 50
+  copper: 50
+  redstone: 50
+  lapis: 100
+  emerald: 100
+  resin: 100
+  gold: 150
+  amethyst: 150
+  diamond: 200
+  netherite: 200
+
+# ---------------- forja (v2.1): trims y tintes por pieza ----------------
+# Los trims y los tintes ahora son objetos que se gastan: 1 trim + 1 tinte = 1 pieza forjada
+# (casco, pechera, pantalones o botas). Se compran en el menu principal > Inventario y se usan
+# en las forjas con yunque (/forja estacion crear NOMBRE). Guia: GUIA-FORJA.md
+forja:
+  enabled: true
+  muebles: [blacksmith_anvil, blacksmith_forge]   # v2.11.0: muebles de Nexo que al colocarse son una forja (/forja mueble)
+  items-zona:                 # v2.2.8: items que tienes dentro de la zona de forja
+    activado: true
+    inventario: {ranura: 3, material: LIGHT_BLUE_STAINED_GLASS, nombre: "<aqua><bold>Inventario"}
+    volver: {ranura: 5, material: RECOVERY_COMPASS, nombre: "<green><bold>Volver al spawn PvP"}
+  comunes-libres: true        # los patrones comunes se pueden comprar sin hacer su mision
+  precio-trim:                # almas por 1 trim (se gasta al forjar una pieza). Con ~10 partidas te alcanza un comun.
+    comun: 20
+    poco_comun: 40
+    raro: 90
+    epico: 300
+    legendario: 400
+  precio-tinte:               # almas por 1 tinte (se gasta al forjar una pieza)
+    quartz: 15
+    iron: 15
+    copper: 15
+    redstone: 15
+    lapis: 15
+    emerald: 15
+    resin: 15
+    gold: 15
+    amethyst: 15
+    diamond: 15
+    netherite: 15
+  particulas:                 # ambiente de forja ardiendo
+    yunques: true             # lava, llamitas y humo alrededor de cada yunque y altar (los ven todos cerca)
+    zona: true                # brasas y ceniza flotando alrededor de cada jugador dentro de la zona de forja
+  bienvenida:                 # recompensa la primera vez (tambien para los que ya jugaban)
+    enabled: true
+    trims: 2                  # trims comunes al azar
+    tintes: 2
+    tintes-posibles: [iron, copper, quartz, redstone, gold, lapis, emerald, amethyst]
+  migracion:                  # una vez por jugador, al pasar de la v2.0 a la forja
+    tintes-por-tinte-comprado: 3
+    trims-por-patron: 1       # por cada patron que ya tenia desbloqueado
+  fragmentos:                 # v2.2: 1 fragmento (resina encantada) cada N partidas terminadas. El FFA no cuenta.
+    enabled: true
+    cada-partidas: 10         # solo cuentan las partidas que pagan almas (mas largas que economia.partida-minima-segundos)
+  fusion:                     # altar de fusion: /forja fusion crear NOMBRE mirando a un bloque
+    fragmentos: 5             # fragmentos por caja
+    probabilidad: { raro: 60, epico: 30, legendario: 10 }   # % de la rareza del patron que sale
+    trims: { raro: 3, epico: 2, legendario: 1 }             # trims de ese patron que vienen en la caja
+    caja: VAULT               # bloque de la caja que aparece y se abre
+    anunciar: true            # avisa a todos cuando sale un epico o legendario
+  # Pantalla de la forja (alrededor del yunque). Si sale corrida o muy grande, ajusta aqui y /practice reload.
+  tamano: 1.0
+  adelante: 0.55              # cuanto sale la pantalla hacia el jugador desde el yunque
+  altura: 0.0                 # sube (+) o baja (-) toda la pantalla
+  distancia-jugador: 2.6      # donde se para el jugador si no pusiste /forja spawn
+  inactividad-segundos: 90    # se libera la forja si no hace nada
+  mensaje-entrar: "<gold>⚒ Zona de forja</gold> <gray>· clic derecho en un yunque libre para forjar"
+
+# ---------------- cosmeticos: precios por rareza ----------------
+# Cada efecto tiene rareza: comun, normal, raro o legendario. El precio sale de aqui
+# salvo que el efecto tenga su propio 'precio:'. exclusivo: true = no se compra con almas,
+# solo con /practice almas cosmetico JUGADOR tipo:ID dar (tienda web o eventos).
+cosmeticos:
+  precios: { comun: 250, normal: 600, raro: 1500, legendario: 4000 }
+  vista-previa: true      # en Efectos y Tienda se ve el efecto en el menu al pasar la mira
+
+# Campos de cada efecto:
+#   forma: como se dibuja (abajo). particula: cualquier particula de Minecraft (flame, dust, soul...).
+#   particula2: segunda particula opcional. color / color2: "#rrggbb" para dust y dust_color_transition,
+#   o un bloque/item (STONE, BONE) para block, falling_dust, item. sonido: id de sonido (entity.generic.explode).
+#   tono / volumen: opcionales.
+# Formas de asesinatos y muertes: estallido, anillo, doble-anillo, espiral, columna, esfera, lluvia, onda,
+#   estrella, corona, tornado, cruz, fuente, corazon, vortice, rayo, implosion, pilar, explosion, nube
+# Formas de flechas: linea, helice, doble, anillo, chispas, espiral, nube
+
+# ---------------- efectos de asesinato (donde muere tu rival) ----------------
+asesinatos:
+  # comun
+  sangre: { nombre: "<red>Sangre", rareza: comun, icono: REDSTONE_BLOCK, forma: estallido, particula: block, color: "REDSTONE_BLOCK", sonido: entity.player.hurt }
+  corazones: { nombre: "<light_purple>Corazones", rareza: comun, icono: PINK_DYE, forma: estallido, particula: heart, sonido: entity.experience_orb.pickup }
+  notas: { nombre: "<green>Melodia", rareza: comun, icono: NOTE_BLOCK, forma: anillo, particula: note, sonido: block.note_block.chime, tono: 1.5 }
+  cerezo: { nombre: "<#ffb7c5>Cerezo", rareza: comun, icono: CHERRY_SAPLING, forma: nube, particula: cherry_leaves, sonido: block.cherry_leaves.break }
+  humo: { nombre: "<gray>Humo", rareza: comun, icono: CAMPFIRE, forma: columna, particula: large_smoke, sonido: block.fire.extinguish }
+  chispa: { nombre: "<yellow>Chispa", rareza: comun, icono: GLOWSTONE_DUST, forma: estallido, particula: electric_spark, sonido: entity.firework_rocket.twinkle }
+  nieve: { nombre: "<white>Nevada", rareza: comun, icono: SNOWBALL, forma: lluvia, particula: snowflake, sonido: block.snow.break }
+  limo: { nombre: "<green>Limo", rareza: comun, icono: SLIME_BALL, forma: estallido, particula: item_slime, sonido: entity.slime.squish }
+  burbujas: { nombre: "<aqua>Burbujas", rareza: comun, icono: PUFFERFISH, forma: fuente, particula: bubble_pop, sonido: entity.dolphin.splash }
+  cenizas: { nombre: "<dark_gray>Cenizas", rareza: comun, icono: CHARCOAL, forma: nube, particula: ash, sonido: block.fire.extinguish }
+  miel: { nombre: "<gold>Miel", rareza: comun, icono: HONEY_BOTTLE, forma: lluvia, particula: falling_honey, sonido: block.honey_block.slide }
+  esporas: { nombre: "<dark_green>Esporas", rareza: comun, icono: MOSS_BLOCK, forma: nube, particula: spore_blossom_air, sonido: block.moss.break }
+  # normal
+  almas: { nombre: "<aqua>Almas", rareza: normal, icono: SOUL_LANTERN, forma: columna, particula: soul, particula2: sculk_soul, sonido: particle.soul_escape }
+  fuego: { nombre: "<gold>Llamarada", rareza: normal, icono: BLAZE_POWDER, forma: fuente, particula: flame, sonido: item.firecharge.use }
+  anillo-rojo: { nombre: "<red>Anillo carmesi", rareza: normal, icono: RED_DYE, forma: doble-anillo, particula: dust, color: "#ff3030", sonido: block.amethyst_block.chime }
+  espiral-azul: { nombre: "<blue>Espiral azul", rareza: normal, icono: LAPIS_LAZULI, forma: espiral, particula: dust, color: "#3aa0ff", sonido: block.amethyst_block.resonate }
+  onda-verde: { nombre: "<green>Onda toxica", rareza: normal, icono: LIME_DYE, forma: onda, particula: dust, color: "#55ff55", sonido: entity.slime.attack }
+  estrella: { nombre: "<yellow>Estrella", rareza: normal, icono: NETHER_STAR, forma: estrella, particula: end_rod, sonido: entity.experience_orb.pickup, tono: 0.6 }
+  explosion: { nombre: "<yellow>Explosion", rareza: normal, icono: TNT, forma: explosion, particula: explosion, particula2: smoke, sonido: entity.generic.explode }
+  cruz: { nombre: "<white>Cruz", rareza: normal, icono: IRON_SWORD, forma: cruz, particula: end_rod, sonido: block.bell.use }
+  tinta: { nombre: "<dark_gray>Tinta", rareza: normal, icono: INK_SAC, forma: esfera, particula: squid_ink, sonido: entity.squid.squirt }
+  viento: { nombre: "<white>Rafaga", rareza: normal, icono: WIND_CHARGE, forma: onda, particula: gust, sonido: entity.breeze.wind_burst }
+  # raro
+  fuegos: { nombre: "<gradient:#ff5555:#5555ff>Fuegos artificiales", rareza: raro, icono: FIREWORK_ROCKET, forma: esfera, particula: firework, sonido: entity.firework_rocket.blast }
+  totem: { nombre: "<gold>Totem", rareza: raro, icono: TOTEM_OF_UNDYING, forma: fuente, particula: totem_of_undying, sonido: item.totem.use, volumen: 0.5 }
+  corona: { nombre: "<gold>Corona", rareza: raro, icono: GOLDEN_HELMET, forma: corona, particula: dust, particula2: wax_on, color: "#ffd700", sonido: block.note_block.bell }
+  tornado: { nombre: "<gray>Tornado", rareza: raro, icono: FEATHER, forma: tornado, particula: cloud, sonido: entity.breeze.wind_burst }
+  vortice: { nombre: "<dark_purple>Vortice", rareza: raro, icono: ENDER_PEARL, forma: vortice, particula: portal, particula2: reverse_portal, sonido: entity.enderman.teleport }
+  corazon-roto: { nombre: "<red>Corazon roto", rareza: raro, icono: RED_DYE, forma: corazon, particula: dust, color: "#ff2050", sonido: block.glass.break }
+  # legendario
+  rayo: { nombre: "<white>Rayo", rareza: legendario, icono: LIGHTNING_ROD, forma: rayo, particula: electric_spark, particula2: end_rod, sonido: entity.lightning_bolt.thunder, volumen: 0.4 }
+  tormenta-almas: { nombre: "<aqua>Tormenta de almas", rareza: legendario, icono: SOUL_CAMPFIRE, forma: tornado, particula: soul_fire_flame, particula2: sculk_soul, sonido: entity.warden.sonic_boom, volumen: 0.5 }
+  dragon: { nombre: "<dark_purple>Aliento de dragon", rareza: legendario, icono: DRAGON_HEAD, forma: pilar, particula: dragon_breath, particula2: dust_color_transition, color: "#b000ff", color2: "#ff60ff", sonido: entity.ender_dragon.growl, volumen: 0.4 }
+  supernova: { nombre: "<gradient:#ffe066:#ff4fd8>Supernova", rareza: legendario, icono: BEACON, forma: implosion, particula: dust_color_transition, particula2: end_rod, color: "#ffe066", color2: "#ff4fd8", sonido: block.beacon.activate, exclusivo: true }
+
+# ---------------- efectos de muerte (donde mueres tu) ----------------
+muertes:
+  # comun
+  lapida: { nombre: "<gray>Lapida", rareza: comun, icono: COBBLESTONE, forma: columna, particula: block, color: "STONE", sonido: block.stone.break }
+  huesos: { nombre: "<white>Huesos", rareza: comun, icono: BONE, forma: estallido, particula: item, color: "BONE", sonido: entity.skeleton.death }
+  polvo: { nombre: "<#c2a878>Polvo", rareza: comun, icono: SAND, forma: nube, particula: falling_dust, color: "SAND", sonido: block.sand.break }
+  lagrimas: { nombre: "<blue>Lagrimas", rareza: comun, icono: GHAST_TEAR, forma: lluvia, particula: falling_water, sonido: block.pointed_dripstone.drip_water }
+  nube-gris: { nombre: "<gray>Nube gris", rareza: comun, icono: GRAY_DYE, forma: nube, particula: cloud, sonido: entity.phantom.flap }
+  chispas: { nombre: "<gold>Chispas", rareza: comun, icono: FLINT_AND_STEEL, forma: estallido, particula: lava, sonido: block.lava.pop }
+  hojas: { nombre: "<green>Hojas", rareza: comun, icono: OAK_LEAVES, forma: lluvia, particula: tinted_leaves, color: "#5bb030", sonido: block.azalea_leaves.break }
+  murcielagos: { nombre: "<dark_gray>Murcielagos", rareza: comun, icono: BAT_SPAWN_EGG, forma: fuente, particula: smoke, sonido: entity.bat.takeoff }
+  cristales: { nombre: "<aqua>Cristales", rareza: comun, icono: GLASS, forma: estallido, particula: block, color: "LIGHT_BLUE_STAINED_GLASS", sonido: block.glass.break }
+  mareo: { nombre: "<yellow>Mareo", rareza: comun, icono: GOLDEN_HELMET, forma: corona, particula: crit, sonido: entity.player.attack.nodamage }
+  ceniza-blanca: { nombre: "<white>Ceniza blanca", rareza: comun, icono: BONE_MEAL, forma: columna, particula: white_ash, sonido: block.wool.break }
+  gotas-lava: { nombre: "<red>Gotas de lava", rareza: comun, icono: MAGMA_CREAM, forma: lluvia, particula: falling_lava, sonido: block.lava.extinguish }
+  # normal
+  fantasma: { nombre: "<white>Fantasma", rareza: normal, icono: PHANTOM_MEMBRANE, forma: pilar, particula: white_smoke, sonido: entity.phantom.death }
+  alma-escapa: { nombre: "<aqua>Alma que escapa", rareza: normal, icono: SOUL_TORCH, forma: espiral, particula: soul, sonido: particle.soul_escape }
+  charco: { nombre: "<red>Charco", rareza: normal, icono: RED_CARPET, forma: onda, particula: dust, color: "#a00000", sonido: entity.player.hurt_sweet_berry_bush }
+  anillo-oscuro: { nombre: "<dark_purple>Anillo oscuro", rareza: normal, icono: OBSIDIAN, forma: doble-anillo, particula: dust, color: "#3b0066", sonido: block.respawn_anchor.deplete }
+  humo-negro: { nombre: "<dark_gray>Humo negro", rareza: normal, icono: COAL, forma: tornado, particula: large_smoke, sonido: entity.blaze.shoot }
+  sculk: { nombre: "<dark_aqua>Sculk", rareza: normal, icono: SCULK, forma: onda, particula: sculk_charge_pop, sonido: block.sculk.spread }
+  estrella-caida: { nombre: "<yellow>Estrella caida", rareza: normal, icono: END_ROD, forma: estrella, particula: wax_off, sonido: block.amethyst_block.break }
+  telarana: { nombre: "<white>Telarana", rareza: normal, icono: COBWEB, forma: esfera, particula: item_cobweb, sonido: block.wool.place }
+  cruz-roja: { nombre: "<red>Cruz roja", rareza: normal, icono: REDSTONE, forma: cruz, particula: dust, color: "#ff2020", sonido: block.bell.use, tono: 0.6 }
+  ascuas: { nombre: "<gold>Ascuas", rareza: normal, icono: MAGMA_BLOCK, forma: fuente, particula: small_flame, sonido: block.fire.ambient }
+  # raro
+  angel: { nombre: "<white>Angel", rareza: raro, icono: FEATHER, forma: corona, particula: end_rod, particula2: cloud, sonido: block.beacon.power_select }
+  maldicion: { nombre: "<dark_purple>Maldicion", rareza: raro, icono: WITHER_ROSE, forma: vortice, particula: witch, sonido: entity.elder_guardian.curse, volumen: 0.4 }
+  grito: { nombre: "<dark_aqua>Grito del sculk", rareza: raro, icono: SCULK_SHRIEKER, forma: pilar, particula: sculk_soul, particula2: shriek, sonido: block.sculk_shrieker.shriek, volumen: 0.5 }
+  congelado: { nombre: "<aqua>Congelado", rareza: raro, icono: BLUE_ICE, forma: esfera, particula: snowflake, particula2: block, color: "ICE", sonido: block.glass.break, tono: 0.6 }
+  ominoso: { nombre: "<dark_red>Ominoso", rareza: raro, icono: OMINOUS_TRIAL_KEY, forma: tornado, particula: trial_spawner_detection_ominous, sonido: block.trial_spawner.ominous_activate, volumen: 0.5 }
+  luciernagas: { nombre: "<yellow>Luciernagas", rareza: raro, icono: GLOW_BERRIES, forma: nube, particula: firefly, particula2: glow, sonido: entity.allay.ambient_without_item }
+  # legendario
+  ascension: { nombre: "<gold>Ascension", rareza: legendario, icono: GOLDEN_APPLE, forma: pilar, particula: end_rod, particula2: totem_of_undying, sonido: block.beacon.activate }
+  agujero-negro: { nombre: "<dark_gray>Agujero negro", rareza: legendario, icono: BLACK_CONCRETE, forma: implosion, particula: dust_color_transition, particula2: reverse_portal, color: "#000000", color2: "#6a00ff", sonido: block.end_portal.spawn, volumen: 0.4 }
+  juicio: { nombre: "<white>Juicio final", rareza: legendario, icono: TRIDENT, forma: rayo, particula: sonic_boom, particula2: flash, color: "#ffffff", sonido: item.trident.thunder, volumen: 0.6 }
+  renacer: { nombre: "<gradient:#ff7a00:#ffd000>Fenix", rareza: legendario, icono: BLAZE_ROD, forma: espiral, particula: flame, particula2: dust_color_transition, color: "#ff7a00", color2: "#ffd000", sonido: entity.blaze.death, exclusivo: true }
+
+# ---------------- efectos de flechas (rastro de tus flechas y tridentes) ----------------
+flechas:
+  # comun
+  fuego: { nombre: "<gold>Fuego", rareza: comun, icono: BLAZE_POWDER, forma: linea, particula: flame }
+  almas: { nombre: "<aqua>Fuego de almas", rareza: comun, icono: SOUL_TORCH, forma: linea, particula: soul_fire_flame }
+  corazones: { nombre: "<light_purple>Corazones", rareza: comun, icono: PINK_DYE, forma: chispas, particula: heart }
+  notas: { nombre: "<green>Notas", rareza: comun, icono: NOTE_BLOCK, forma: linea, particula: note }
+  critico: { nombre: "<white>Criticos", rareza: comun, icono: IRON_SWORD, forma: chispas, particula: crit }
+  cerezo: { nombre: "<#ffb7c5>Petalos", rareza: comun, icono: CHERRY_LEAVES, forma: nube, particula: cherry_leaves }
+  humo: { nombre: "<gray>Humo", rareza: comun, icono: CAMPFIRE, forma: linea, particula: smoke }
+  nieve: { nombre: "<white>Nieve", rareza: comun, icono: SNOWBALL, forma: chispas, particula: snowflake }
+  burbujas: { nombre: "<aqua>Burbujas", rareza: comun, icono: PUFFERFISH, forma: linea, particula: bubble_pop }
+  esporas: { nombre: "<dark_green>Esporas", rareza: comun, icono: MOSS_BLOCK, forma: nube, particula: spore_blossom_air }
+  azul: { nombre: "<blue>Rastro azul", rareza: comun, icono: BLUE_DYE, forma: linea, particula: dust, color: "#3aa0ff" }
+  rojo: { nombre: "<red>Rastro rojo", rareza: comun, icono: RED_DYE, forma: linea, particula: dust, color: "#ff3030" }
+  # normal
+  estrella: { nombre: "<yellow>Polvo de estrella", rareza: normal, icono: END_ROD, forma: chispas, particula: end_rod }
+  verde: { nombre: "<green>Rastro verde", rareza: normal, icono: LIME_DYE, forma: helice, particula: dust, color: "#55ff55" }
+  morado: { nombre: "<dark_purple>Rastro morado", rareza: normal, icono: PURPLE_DYE, forma: helice, particula: dust, color: "#a040ff" }
+  dorado: { nombre: "<gold>Rastro dorado", rareza: normal, icono: GOLD_INGOT, forma: helice, particula: dust, color: "#ffd700" }
+  portal: { nombre: "<dark_purple>Portal", rareza: normal, icono: OBSIDIAN, forma: nube, particula: portal }
+  electrico: { nombre: "<yellow>Electrico", rareza: normal, icono: LIGHTNING_ROD, forma: chispas, particula: electric_spark }
+  tinta: { nombre: "<dark_gray>Tinta", rareza: normal, icono: INK_SAC, forma: linea, particula: squid_ink }
+  miel: { nombre: "<gold>Miel", rareza: normal, icono: HONEY_BOTTLE, forma: linea, particula: falling_honey }
+  cenizas: { nombre: "<dark_gray>Cenizas", rareza: normal, icono: CHARCOAL, forma: nube, particula: ash }
+  sculk: { nombre: "<dark_aqua>Sculk", rareza: normal, icono: SCULK, forma: linea, particula: sculk_soul }
+  # raro
+  arcoiris: { nombre: "<gradient:#ff5555:#ffff55:#55ff55:#55ffff>Arcoiris", rareza: raro, icono: PRISMARINE_CRYSTALS, forma: doble, particula: dust_color_transition, color: "#ff4040", color2: "#40a0ff" }
+  anillos: { nombre: "<aqua>Anillos", rareza: raro, icono: HEART_OF_THE_SEA, forma: anillo, particula: dust, color: "#40e0ff" }
+  espiral-fuego: { nombre: "<gold>Espiral de fuego", rareza: raro, icono: FIRE_CHARGE, forma: espiral, particula: flame, particula2: small_flame }
+  luciernagas: { nombre: "<yellow>Luciernagas", rareza: raro, icono: GLOW_BERRIES, forma: nube, particula: firefly, particula2: glow }
+  viento: { nombre: "<white>Viento", rareza: raro, icono: WIND_CHARGE, forma: anillo, particula: small_gust }
+  totem: { nombre: "<gold>Totem", rareza: raro, icono: TOTEM_OF_UNDYING, forma: chispas, particula: totem_of_undying }
+  # legendario
+  dragon: { nombre: "<dark_purple>Dragon", rareza: legendario, icono: DRAGON_BREATH, forma: doble, particula: dragon_breath, particula2: end_rod }
+  galaxia: { nombre: "<gradient:#6a00ff:#ff4fd8>Galaxia", rareza: legendario, icono: AMETHYST_CLUSTER, forma: espiral, particula: dust_color_transition, particula2: end_rod, color: "#6a00ff", color2: "#ff4fd8" }
+  cometa: { nombre: "<aqua>Cometa", rareza: legendario, icono: NETHER_STAR, forma: doble, particula: soul_fire_flame, particula2: firework }
+  aurora: { nombre: "<gradient:#00ffa0:#00a0ff>Aurora", rareza: legendario, icono: BEACON, forma: anillo, particula: dust_color_transition, particula2: wax_off, color: "#00ffa0", color2: "#00a0ff", exclusivo: true }
+
+# ---------------- panel holografico ----------------
+# El item que lo abre esta en config.yml: lobby.items.perfil (slot 8 = ultimo slot)
+panel:
+  escala: 1.0               # tamano de todo el panel: 1.3 = 30% mas grande (si lo agrandas mucho, sube tambien la distancia)
+  distancia: 2.8            # bloques frente al jugador (el panel mide ~4.8 de ancho)
+  fondo: "#3a8fff"          # color del fondo (azul transparente)
+  opacidad: 90              # 0-255
+  sigue-al-jugador: true    # el panel se mueve contigo
+  giro-max: 55              # si giras mas de estos grados, el panel se vuelve a poner enfrente
+  publico-por-defecto: true # los demas jugadores ven tu panel (cada jugador lo cambia en Perfil)
+  modo: mini                # mini = solo perfil, muneco e info (la personalizacion va en el menu principal) | completo = panel con pestanas
+  tamano-muneco: 0.55       # tamano del muneco con tu skin y armadura (1 = tamano de jugador)
+
+# Barras arriba de la pantalla con las misiones que estas haciendo (en el lobby y en FFA).
+# Cada jugador las apaga en Perfil -> "Misiones flotantes".
+misiones-flotantes:
+  enabled: true
+  max: 3                    # cuantas misiones se muestran a la vez
+
+# ---------------- menu principal (pantalla de bienvenida) ----------------
+# Al entrar, cada jugador aparece en el punto del menu (/bienvenida aqui, mirando hacia donde quieres la pantalla)
+# frente a una pantalla holografica fija, solo suya. No camina pero mira: la opcion que mira se ilumina y abajo
+# sale su descripcion. Clic = elegir. JUGAR lo manda al spawn normal. /bienvenida lo vuelve a abrir.
+bienvenida:
+  enabled: true
+  mostrar: siempre          # siempre | una-vez (una vez por reinicio) | primera-vez (solo nuevos) | nunca
+  retraso-ticks: 20         # espera al entrar (20 ticks = 1 s)
+  distancia-pantalla: 4.0   # bloques entre el jugador y la pantalla
+  tamano: 1.35              # tamano de todo el menu (1.35 llena casi toda la pantalla con FOV normal; baja a 1.2 si no te cabe)
+  fondo-bloque: BLACK_STAINED_GLASS   # fondo oscuro detras de todo (tapa el mapa para que se lea mejor)
+  capas-fondo: 3             # capas de vidrio del fondo: mas capas = mas oscuro y se lee mejor (1-4)
+  vidrio: BLUE_STAINED_GLASS                  # fondo de cada tarjeta
+  vidrio-seleccion: LIGHT_BLUE_STAINED_GLASS  # la tarjeta que miras
+  borde: "#3ad0ff"          # brillo del borde
+  borde-seleccion: "#ffffff"
+  mostrar-armadura: true    # muneco con tu skin y tu trim a la derecha
+  titulo: "<aqua><bold>LOST WORLD</bold> <white><bold>PvP"
+  subtitulo: "<gray>¡Bienvenido, <white>%player%<gray>!  <dark_gray>·  <green>%online% conectados"
+  pie: "<dark_gray>Mira una opcion y haz clic"
+  al-jugar: "<green><bold>¡A jugar!"
+  jugar:
+    texto: "<white><bold>⚔\nJUGAR"
+    descripcion: "<white>Duelos, ranked, party, eventos y SkyWars"
+    accion: jugar           # o servidor:NOMBRE para mandarlo a otro servidor del proxy
+  # Botones chicos de abajo (caben 5). Variables: %player% %online% %almas% %elo%
+  # accion: seccion:armadura|misiones|efectos|tienda|ajustes (abre esa pantalla aqui mismo) | jugar | panel
+  #         | comando:/ffa | servidor:NOMBRE | mensaje:<texto>
+  botones:
+    - { texto: "<white>✎ Misiones", accion: "seccion:misiones", descripcion: "<white>Misiones de trims y tu progreso" }
+    - { texto: "<white>✦ Efectos",  accion: "seccion:efectos",  descripcion: "<white>Pon o quita tus efectos de kill y estelas" }
+    - { texto: "<gold>⛃ Tienda",    accion: "seccion:tienda",   descripcion: "<white>Trims, tintes y efectos con tus <aqua>%almas% almas" }
+    - { texto: "<gray>⚙ Ajustes",   accion: "seccion:ajustes",  descripcion: "<white>Lo que ves y lo que ven los demas" }
+    - { texto: "<red>☠ FFA",        accion: "comando:/ffa",     descripcion: "<white>Crystal, NethPot y UHC siempre abiertos" }
+
+# ---------------------------------------------------------------
+#  Busqueda de balones del lobby (v2.2.5). Admin: /balon ayuda
+#  Las posiciones se guardan en balones.yml; el progreso en progreso.yml.
+# ---------------------------------------------------------------
+balones:
+  enabled: true
+  # Textura de la cabeza que pone /balon crear: base64 ("Value" de minecraft-heads.com),
+  # URL de textures.minecraft.net o solo el hash. Vacio = balon de futbol.
+  textura: ""
+  cuenta-tope: false          # true = las almas de los balones cuentan para el tope diario (economia.max-diarias)
+  particulas:                 # solo las ve quien aun no encontro ese balon
+    tipo: HAPPY_VILLAGER      # END_ROD, WAX_ON, GLOW, ENCHANT, ELECTRIC_SPARK... (sin color/bloque)
+    cantidad: 2               # por balon cada vez
+    radio: 10                 # bloques: mas lejos no se ven
+    cada-ticks: 10            # 20 = una vez por segundo
+  pista:                      # aviso en la action bar cuando pasas muy cerca de uno que te falta
+    enabled: true
+    radio: 5
+    cada-segundos: 20
+  recompensa:                 # por cada balon (se puede cambiar por balon en balones.yml)
+    almas: 10
+    fragmentos: 0
+    trims: []                 # ej. [sentry]  (1 trim de ese patron)
+    tintes: []                # ej. [gold]    (1 tinte de ese mineral)
+    comandos: []              # por consola, {jugador} = nombre. ej. ["give {jugador} cookie 3"]
+  completar:                  # premio extra al encontrar TODOS (una sola vez)
+    almas: 100
+    fragmentos: 2
+    trims: []
+    tintes: [diamond]
+    comandos: []
+    anunciar: true            # mensaje a todo el server
+  mensajes:
+    pista: "<yellow>⚽ Hay un balón escondido muy cerca..."
+    titulo: "<gold><bold>¡Balón encontrado!"
+    subtitulo: "<white>{n}<gray>/<white>{total}"
+    encontrado: "<gold>⚽ Encontraste un balón</gold> <gray>({n}/{total})</gray> <dark_gray>·</dark_gray> {premio}"
+    ya-encontrado: "<gray>Este balón ya lo encontraste <dark_gray>(<white>{n}<dark_gray>/<white>{total}<dark_gray>)"
+    anuncio: "<gold>⚽ {jugador}</gold> <yellow>encontró los {total} balones del lobby."

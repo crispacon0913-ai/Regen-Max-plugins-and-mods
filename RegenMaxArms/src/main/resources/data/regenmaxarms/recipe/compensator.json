@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "regenmaxarms:gun_parts"
+  },
+  "pattern": [
+    "I I",
+    " P "
+  ],
+  "result": {
+    "id": "regenmaxarms:compensator",
+    "count": 1
+  }
+}

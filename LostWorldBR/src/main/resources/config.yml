@@ -1,0 +1,163 @@
+# LostWorldBR: Battle Royale en ciudad (modo "br" de LostWorldSalas). Despues de editar usa /br recargar.
+
+# Cuantas vidas extra: 1 = 10 corazones (normal), 2 = doble barra, etc. El host lo cambia en el menu de la sala ("vida").
+vida-por-defecto: 2
+
+inicio:
+  # Lo que recibe cada jugador al saltar. Ids de WW2Armas.
+  armas: [cuchillo]
+  venda: 2
+
+bus:
+  # Altura del avion sobre el suelo de la ciudad (bloques) y velocidad (bloques por tick; 0.75 = 15 bloques/s).
+  altura: 110
+  velocidad: 0.75
+  # Segundos de espera en la plataforma antes de que arranque el avion.
+  cuenta: 10
+  # Si nadie salta, todos saltan al llegar al final del recorrido.
+  salto-auto: true
+  # Item (item_model) del avion. Vacio = avion armado con bloques.
+  modelo: ""
+
+paracaidas:
+  # Se abre solo a esta altura sobre el suelo (o agachate en el aire para abrirlo antes).
+  abrir-altura: 28
+  # Segundos de proteccion al tocar el suelo.
+  proteccion: 3
+
+zona:
+  # Fases del cierre. espera = segundos antes de empezar a cerrar, cierre = segundos que tarda,
+  # tam = diametro final de la fase (bloques), dano = vida por segundo fuera de la zona.
+  # La ultima fase termina en un circulo pequeno; el centro final sale al azar entre los puntos del mapa.
+  inicial: 500
+  radio-final-max-distancia: 200
+  fases:
+    - { espera: 150, cierre: 90, tam: 340, dano: 1 }
+    - { espera: 120, cierre: 80, tam: 220, dano: 2 }
+    - { espera: 90, cierre: 60, tam: 130, dano: 3 }
+    - { espera: 60, cierre: 45, tam: 70, dano: 5 }
+    - { espera: 45, cierre: 30, tam: 24, dano: 8 }
+
+cobertura:
+  # Barricada portatil: dura estos segundos.
+  barricada-segundos: 30
+  # Doble Shift para acostarte / levantarte (milisegundos entre toques).
+  acostarse-ms: 350
+
+bengala:
+  # Segundos entre la bengala y que el suministro empiece a caer, y altura de caida.
+  espera: 6
+  altura: 70
+
+# Loot por rareza (nombre del marcador del mapa). t = tipo: arma, municion, venda, botiquin, chaleco, barricada, bengala, mira, item, vacio
+# p = peso, n = cantidad o [min, max], id = arma o mira, tipo = municion, m = material de Minecraft.
+# slots = cuantas cosas distintas salen por cofre [min, max].
+loot:
+  cofre_comun:
+    slots: [1, 3]
+    tabla:
+      - { t: arma, id: m1911, p: 7 }
+      - { t: arma, id: luger_p08, p: 6 }
+      - { t: arma, id: walther_p38, p: 6 }
+      - { t: arma, id: tokarev, p: 6 }
+      - { t: arma, id: webley, p: 5 }
+      - { t: arma, id: sten, p: 4 }
+      - { t: arma, id: mp40, p: 3 }
+      - { t: arma, id: escopeta, p: 3 }
+      - { t: arma, id: kar98k, p: 3 }
+      - { t: arma, id: lee_enfield, p: 3 }
+      - { t: arma, id: m1_garand, p: 2 }
+      - { t: arma, id: mk2, p: 3 }
+      - { t: arma, id: bayoneta, p: 3 }
+      - { t: municion, tipo: pistola, n: [12, 30], p: 14 }
+      - { t: municion, tipo: rifle, n: [8, 20], p: 9 }
+      - { t: municion, tipo: cartucho, n: [4, 10], p: 5 }
+      - { t: venda, n: [1, 2], p: 14 }
+      - { t: item, m: COOKED_BEEF, n: [2, 5], p: 6 }
+      - { t: barricada, n: [1, 2], p: 5 }
+      - { t: chaleco, p: 2 }
+  cofre_raro:
+    slots: [2, 4]
+    tabla:
+      - { t: arma, id: thompson, p: 5 }
+      - { t: arma, id: mp40, p: 5 }
+      - { t: arma, id: stg44, p: 3 }
+      - { t: arma, id: m1_garand, p: 5 }
+      - { t: arma, id: springfield, p: 3 }
+      - { t: arma, id: mosin, p: 5 }
+      - { t: arma, id: bar, p: 3 }
+      - { t: arma, id: escopeta, p: 4 }
+      - { t: arma, id: lee_enfield, p: 4 }
+      - { t: arma, id: stielhandgranate, p: 4 }
+      - { t: municion, tipo: rifle, n: [20, 40], p: 10 }
+      - { t: municion, tipo: pistola, n: [30, 60], p: 10 }
+      - { t: municion, tipo: cartucho, n: [8, 16], p: 5 }
+      - { t: botiquin, p: 6 }
+      - { t: venda, n: [2, 3], p: 8 }
+      - { t: chaleco, p: 6 }
+      - { t: mira, id: x2, p: 4 }
+      - { t: barricada, n: [2, 3], p: 5 }
+      - { t: bengala, p: 2 }
+  cofre_epico:
+    slots: [3, 5]
+    tabla:
+      - { t: arma, id: stg44, p: 5 }
+      - { t: arma, id: fg42, p: 4 }
+      - { t: arma, id: bar, p: 4 }
+      - { t: arma, id: springfield, p: 4 }
+      - { t: arma, id: kar98k_zf, p: 4 }
+      - { t: arma, id: ppsh41, p: 5 }
+      - { t: arma, id: mg42, p: 2 }
+      - { t: arma, id: bazooka, p: 1 }
+      - { t: municion, tipo: rifle, n: [30, 60], p: 10 }
+      - { t: municion, tipo: pistola, n: [40, 64], p: 8 }
+      - { t: municion, tipo: ametralladora, n: [40, 64], p: 3 }
+      - { t: municion, tipo: cohete, n: [1, 2], p: 1 }
+      - { t: mira, id: x3, p: 5 }
+      - { t: mira, id: x6, p: 2 }
+      - { t: botiquin, n: [1, 2], p: 6 }
+      - { t: chaleco, p: 6 }
+      - { t: bengala, p: 5 }
+  cofre_medico:
+    slots: [2, 4]
+    tabla:
+      - { t: venda, n: [2, 4], p: 12 }
+      - { t: botiquin, n: [1, 2], p: 8 }
+      - { t: chaleco, p: 4 }
+      - { t: item, m: GOLDEN_APPLE, n: 1, p: 2 }
+      - { t: municion, tipo: pistola, n: [12, 24], p: 4 }
+  cofre_militar:
+    slots: [2, 4]
+    tabla:
+      - { t: arma, id: stg44, p: 4 }
+      - { t: arma, id: thompson, p: 5 }
+      - { t: arma, id: mp40, p: 5 }
+      - { t: arma, id: m1_garand, p: 5 }
+      - { t: arma, id: bar, p: 3 }
+      - { t: arma, id: escopeta, p: 4 }
+      - { t: arma, id: mk2, p: 4 }
+      - { t: municion, tipo: rifle, n: [20, 40], p: 10 }
+      - { t: municion, tipo: pistola, n: [30, 60], p: 10 }
+      - { t: municion, tipo: cartucho, n: [8, 16], p: 6 }
+      - { t: mira, id: x2, p: 3 }
+      - { t: chaleco, p: 5 }
+  # Lo que cae con la bengala: lo mejor del juego.
+  suministro:
+    slots: [5, 7]
+    tabla:
+      - { t: arma, id: stg44, p: 6 }
+      - { t: arma, id: fg42, p: 5 }
+      - { t: arma, id: bar, p: 5 }
+      - { t: arma, id: mg42, p: 4 }
+      - { t: arma, id: springfield, p: 5 }
+      - { t: arma, id: kar98k_zf, p: 5 }
+      - { t: arma, id: bazooka, p: 3 }
+      - { t: municion, tipo: rifle, n: [40, 64], p: 8 }
+      - { t: municion, tipo: pistola, n: [40, 64], p: 5 }
+      - { t: municion, tipo: ametralladora, n: [40, 64], p: 4 }
+      - { t: municion, tipo: cohete, n: [2, 3], p: 3 }
+      - { t: mira, id: x6, p: 5 }
+      - { t: mira, id: x3, p: 5 }
+      - { t: botiquin, n: [2, 3], p: 8 }
+      - { t: chaleco, n: [1, 2], p: 6 }
+      - { t: barricada, n: [3, 4], p: 4 }

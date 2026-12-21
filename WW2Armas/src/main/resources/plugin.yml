@@ -1,0 +1,21 @@
+name: WW2Armas
+version: '${project.version}'
+main: com.lostworld.ww2armas.WW2ArmasPlugin
+api-version: '1.21'
+softdepend: [LostWorldSalas]
+authors: [RegenMaxDev]
+description: Armas de la Segunda Guerra Mundial (fusiles, subfusiles, ametralladoras, pistolas, lanzacohetes y granadas) con modelos de resource pack. Clic izquierdo dispara, derecho apunta, F recarga.
+
+commands:
+  armas:
+    description: Administracion de las armas WW2
+    aliases: [ww2armas, guns]
+    permission: ww2armas.admin
+
+permissions:
+  ww2armas.usar:
+    description: Usar las armas
+    default: true
+  ww2armas.admin:
+    description: Dar armas y recargar la configuracion
+    default: op

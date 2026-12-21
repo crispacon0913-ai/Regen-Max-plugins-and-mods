@@ -1,0 +1,17 @@
+# Arena PvP: lleva al lobby de LostWorldPractice (colas, kits, forja, FFA, todo como siempre).
+id: duelos
+activo: false
+preparar-mundo: false
+clase: duelos
+nombre: "&c&lArena PvP"
+descripcion:
+  - "&7Tu Practice de siempre: colas, kits,"
+  - "&7FFA, forja y tu perfil."
+icono: { material: IRON_SWORD }
+mundo: world_pvp
+jugadores: { min: 2, max: 2 }
+duracion: 300
+mapas: {}
+# Se juega con LostWorldPractice: el menu corre este comando (lobby PvP de Practice).
+externo:
+  comando: "pvplobby"

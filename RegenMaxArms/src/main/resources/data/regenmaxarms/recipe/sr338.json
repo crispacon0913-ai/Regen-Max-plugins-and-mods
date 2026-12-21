@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "regenmaxarms:gun_parts",
+    "G": "minecraft:spyglass",
+    "T": "minecraft:tripwire_hook",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "PPP",
+    "GTP",
+    "D  "
+  ],
+  "result": {
+    "id": "regenmaxarms:sr338",
+    "count": 1
+  }
+}

@@ -1,0 +1,83 @@
+{
+ "model": {
+  "type": "minecraft:composite",
+  "models": [
+   {
+    "type": "minecraft:model",
+    "model": "regenmaxarms:item/gun/p9_base"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+     {
+      "when": "red_dot",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/p9_scope_red_dot"
+        },
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/p9_irons_down"
+        }
+       ]
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/p9_irons_up"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 1,
+    "cases": [
+     {
+      "when": "suppressor",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/p9_muzzle_suppressor"
+      }
+     },
+     {
+      "when": "compensator",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/p9_muzzle_compensator"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:empty"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 3,
+    "cases": [
+     {
+      "when": "extended_mag",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/p9_mag_ext"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/p9_mag"
+    }
+   }
+  ]
+ }
+}

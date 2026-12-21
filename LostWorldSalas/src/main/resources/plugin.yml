@@ -1,0 +1,43 @@
+name: LostWorldSalas
+version: '${project.version}'
+main: com.lostworld.salas.LostWorldSalas
+api-version: '1.21.11'
+author: RegenMaxDev
+description: Minijuegos por salas. Menu central, lobby fisico por modo, salas oficiales y personalizadas.
+softdepend: [PlaceholderAPI]
+commands:
+  menu:
+    description: Abre el menu central de minijuegos. /menu
+    aliases: [minijuegos, mj, hub]
+  arcade:
+    description: Vuelve al lobby de minijuegos desde cualquier mundo. /arcade
+    aliases: [lobbyarcade, arcadelobby]
+  sala:
+    description: Tu sala. /sala ayuda
+  salas:
+    description: Administracion de salas. /salas ayuda
+  evento:
+    description: Eventos del server (La lava sube, UHC). /evento [unir|salir|crear|empezar|cancelar|tienda] [lava|uhc]
+    aliases: [eventos, lava, uhc]
+  pots:
+    description: Tienda de pociones del UHC (ingredientes y recetas). /pots
+    aliases: [pociones, tiendapots]
+permissions:
+  salas.evento.uhc:
+    description: Organizar un UHC por equipos y elegir sus ajustes y scenarios.
+    default: op
+  salas.evento.lava:
+    description: Organizar el evento La lava sube y elegir sus ajustes.
+    default: op
+  salas.admin:
+    description: Ver, espectar, cerrar y forzar salas, editar plantillas y recargar.
+    default: op
+  salas.crear:
+    description: Crear salas personalizadas (lo da el rango).
+    default: op
+  salas.crear.privada:
+    description: Crear salas privadas o con clave.
+    default: op
+  salas.construir:
+    description: Romper y poner bloques en el menu y los lobbies (en creativo).
+    default: op

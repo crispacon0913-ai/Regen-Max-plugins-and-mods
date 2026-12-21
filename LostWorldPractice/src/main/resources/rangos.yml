@@ -1,0 +1,84 @@
+# ================================================================================================
+#  Rangos de Lost World (sistema propio de LostWorldPractice, reemplaza a LuckPerms)
+# ================================================================================================
+# Se edita con /rango (recomendado) o a mano y luego /rango recargar.
+#   peso:          mayor = rango mas alto. Si alguien tiene varios, se muestra el de mayor peso
+#                  y en el tab sale mas arriba.
+#   prefijo/sufijo: MiniMessage (<gold><bold>VIP</bold>) o codigos & (&6&lVIP). Deja un espacio al final.
+#   color-nombre:  color del nick (green, gold, #ff5555, &c...).
+#   color-chat:    color del mensaje en el chat ("" = el del formato de config.yml).
+#   hereda:        recibe tambien los permisos de esos rangos.
+#   permisos:      lista de permisos. "-permiso" lo niega. "practice.*" o "*" = todos los registrados.
+#   por-defecto:   el rango que tienen todos (solo uno).
+# Los jugadores y sus rangos estan en rangos-jugadores.yml (se manejan con /rango dar|quitar|poner).
+# Para Tebex: comando de consola  rango dar {username} vip 30d   (si ya lo tiene, suma los dias).
+activo: true
+
+rangos:
+  default:
+    nombre: "<gray>Jugador"
+    peso: 0
+    prefijo: ""
+    color-nombre: gray
+    por-defecto: true
+    permisos:
+      - practice.use
+  vip:
+    nombre: "<green>VIP"
+    peso: 10
+    prefijo: "<dark_gray>[<green><bold>VIP</bold></green>]</dark_gray> "
+    color-nombre: green
+    hereda: [default]
+    permisos:
+      - practice.trims
+      - practice.trims.vip
+      - practice.almas.vip
+      - practice.party.vip
+  mvp:
+    nombre: "<aqua>MVP"
+    peso: 20
+    prefijo: "<dark_gray>[<aqua><bold>MVP</bold></aqua>]</dark_gray> "
+    color-nombre: aqua
+    hereda: [vip]
+    permisos:
+      - practice.trims.leyenda
+      - practice.almas.mvp
+      - practice.party.leyenda
+  elite:
+    nombre: "<gold>Elite"
+    peso: 30
+    prefijo: "<dark_gray>[<gold><bold>ELITE</bold></gold>]</dark_gray> "
+    color-nombre: gold
+    hereda: [mvp]
+    permisos:
+      - practice.trims.mitico
+      - practice.almas.elite
+      - practice.party.mitico
+      - practice.chat.color
+  helper:
+    nombre: "<yellow>Helper"
+    peso: 80
+    prefijo: "<dark_gray>[<yellow>Helper</yellow>]</dark_gray> "
+    color-nombre: yellow
+    hereda: [default]
+    permisos:
+      - practice.chat.color
+  mod:
+    nombre: "<blue>Mod"
+    peso: 90
+    prefijo: "<dark_gray>[<blue><bold>MOD</bold></blue>]</dark_gray> "
+    color-nombre: blue
+    hereda: [helper]
+    permisos:
+      - practice.events.host
+      - minecraft.command.kick
+      - minecraft.command.teleport
+      - minecraft.command.gamemode
+  admin:
+    nombre: "<red>Admin"
+    peso: 100
+    prefijo: "<dark_gray>[<red><bold>ADMIN</bold></red>]</dark_gray> "
+    color-nombre: red
+    hereda: [mod, elite]
+    permisos:
+      - "*"

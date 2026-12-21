@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 23x25x18
+bloques: 2510
+grupo: medieval
+descripcion: 'Medieval entramado (C): Piso alto en voladizo con vigas de roble oscuro sobre muro blanco'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

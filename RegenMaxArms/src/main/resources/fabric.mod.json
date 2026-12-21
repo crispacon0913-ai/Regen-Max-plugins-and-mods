@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "regenmaxarms",
+  "version": "${version}",
+  "name": "RegenMax Arms",
+  "description": "Armas modernas, aditamentos, granadas y deslizamiento para servidores de Minecraft.",
+  "authors": ["RegenMaxDev"],
+  "license": "All Rights Reserved",
+  "icon": "assets/regenmaxarms/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.regenmax.arms.RegenMaxArms"],
+    "client": ["com.regenmax.arms.client.RegenMaxArmsClient"]
+  },
+  "mixins": ["regenmaxarms.mixins.json", {"config": "regenmaxarms.client.mixins.json", "environment": "client"}],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

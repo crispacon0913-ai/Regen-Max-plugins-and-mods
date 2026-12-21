@@ -1,0 +1,47 @@
+# SkyWars: 12 islas de salida con jaula alrededor de un centro. Lo juega LostWorldSkywars (clase skywars).
+# Los 8 mapas se generan solos por codigo la primera vez (islas de salida, islas medianas y un centro con cofres buenos).
+# Los cofres, el borde final y el vacio se cambian en plugins/LostWorldSkywars/config.yml.
+id: skywars
+activo: true
+clase: skywars
+item-salir: false
+nombre: "&b&lSkyWars"
+descripcion:
+  - "&7Islas flotantes, cofres y puentes."
+  - "&7Saquea, construye y tira a los demas"
+  - "&7al vacio. Ultimo en pie gana."
+icono:
+  material: ENDER_PEARL
+  modelo: ""
+mundo: world_skywars
+jugadores: { min: 2, max: 12 }
+# Segundos maximos de partida (el host lo cambia en los ajustes).
+duracion: 900
+mapas:
+  clasico: { generador: skywars, parametros: { tema: clasico } }
+  nevado: { generador: skywars, parametros: { tema: nevado } }
+  desierto: { generador: skywars, parametros: { tema: desierto } }
+  nether: { generador: skywars, parametros: { tema: nether } }
+  end: { generador: skywars, parametros: { tema: end } }
+  cielo: { generador: skywars, parametros: { tema: cielo } }
+  jungla: { generador: skywars, parametros: { tema: jungla } }
+  volcan: { generador: skywars, parametros: { tema: volcan } }
+# salas-max = cuantas salas oficiales pueden jugar a la vez. Cada una tiene su propia celda aislada
+# en el mundo world_skywars (con su mapa al azar), asi que dos partidas simultaneas no se ven ni se mezclan.
+# cola: "Jugar" mete al jugador a una cola (items y scoreboard de SkyWars en el lobby). Ahi todos votan el mapa.
+# Arranca apenas se llena (jugadores.max); si no, cuando hay "min" jugadores y pasan "espera" segundos.
+# La sala (con el mapa ganador) se crea en ese momento: dentro del mapa ya no hay votacion.
+# Si entran mas de jugadores.max se abre otra cola.
+cola:
+  activa: true
+  min: 2
+  espera: 45
+oficial:
+  salas-max: 4
+  practica-solo: false
+reglas: {}
+ajustes-host:
+  duracion: { min: 300, max: 1800, paso: 60, por-defecto: 900 }
+limites:
+  entidades: 250
+  margen: 12

@@ -1,0 +1,463 @@
+# ==========================================================
+#  LostWorldPractice - configuracion
+# ==========================================================
+
+# Mundos donde funciona el plugin. En CUALQUIER otro mundo
+# (survival, clanes, etc.) el plugin no toca absolutamente nada.
+worlds:
+  lobby: spawn      # lobby de PvP (NO es el "lobby" del survival)
+  arenas: arenas    # mundo donde estan construidas las arenas
+  skywars: [vacio, mundo_vacio]   # mundos extra para mapas de SkyWars (ej. un mundo vacio con los schematics pegados)
+
+# v2.3.0: el plugin carga solo los mundos lobby y arenas al arrancar. Si no existen los crea vacios:
+# el lobby con una plaza de rios de cristal y el de arenas con arenas de cristal para Axe, UHC y Netherite OP.
+# Un mundo que ya existe no se toca. A mano: /practice mundos
+mundos:
+  crear-si-faltan: true
+  arenas-por-modo: 5          # arenas de duelo por modo (Axe, UHC, Netherite OP), cada una con otro dibujo de rios
+  ffa: true                   # 2 arenas FFA grandes con lomas suaves: ffa_cristal_uhc y ffa_cristal_nethpot
+  ffa-tamano-uhc: 180         # lado de la FFA de UHC (60-260). Si lo cambias, al reiniciar se rehace sola
+  ffa-tamano-nethpot: 160
+  construir-faltantes: true   # al arrancar construye las que falten (las que ya estan no se tocan)
+
+lobby:
+  void-y: -10                 # si un jugador cae por debajo de esta Y en el lobby, vuelve al spawn
+  teleport-on-join: true      # si alguien entra al servidor estando en spawn/arenas, lo manda al lobby PvP
+  arcade-command: "arcade"    # v2.4.2: comando que corre el item "Volver al Arcade" (el /arcade de LostWorldSalas)
+  items:
+    unranked:   { enabled: true, slot: 0, material: IRON_SWORD,       name: "<aqua><bold>Cola Unranked" }
+    ranked:     { enabled: true, slot: 1, material: DIAMOND_SWORD,    name: "<gold><bold>Cola Ranked" }
+    ffa:        { enabled: true, slot: 2, material: NETHERITE_AXE,    name: "<red><bold>FFA" }   # abre las arenas FFA (ver ffa.lobby-item)
+    skywars:    { enabled: true, slot: 3, material: NETHER_STAR,      name: "<yellow><bold>SkyWars" }
+    party:      { enabled: true, slot: 4, material: NAME_TAG,         name: "<light_purple><bold>Party" }
+    kiteditor:  { enabled: true, slot: 6, material: ANVIL,            name: "<green><bold>Editor de kits" }
+    spectate:   { enabled: true, slot: 7, material: ENDER_EYE,        name: "<aqua><bold>Espectar" }
+    perfil:     { enabled: true, slot: 8, material: AMETHYST_SHARD,   name: "<aqua><bold>Mi panel" }   # panel holografico (v1.11). En cola, el slot 8 lo usa "Salir de la cola"
+    leavequeue: { enabled: true, slot: 8, material: RED_DYE,          name: "<red><bold>Salir de la cola" }
+    arcade:     { enabled: true, slot: 5, material: RED_BED,          name: "<red><bold>Volver al Arcade" }   # sale de Arena PvP al lobby de minijuegos
+
+# Arenas: cuboide obligatorio y bordes
+arenas:
+  require-region: true            # una arena sin sus 2 esquinas (corner1/corner2) NO se usa. Marca las esquinas con /practice arena wand NOMBRE
+  border-thickness: 1             # capas del borde del cuboide (paredes, piso y techo) que nunca se rompen en kits con protect-border: true
+
+match:
+  countdown-seconds: 5
+  round-end-delay-ticks: 60       # pausa entre rondas (20 ticks = 1 s)
+  match-end-delay-ticks: 80       # pausa al terminar la partida antes de volver al lobby
+  ranked-rounds-to-win: 2         # ranked = mejor de 3
+  other-rounds-to-win: 1          # unranked / duelos / party / FFA = 1 ronda
+  ffa-spread-radius: 4.0          # en FFA todos salen en el centro, repartidos en este radio
+  cleanup-radius: 60.0            # radio (desde el centro) para limpiar items/flechas si la arena no tiene region
+  spectator-leash: 70.0           # distancia maxima de un espectador al centro si la arena no tiene region
+  block-intruders: false          # OPCIONAL: si es true, nadie que no juegue ni espectee puede entrar a una arena en uso (necesita region1/region2)
+  out-of-bounds-kills: true       # si la arena tiene region y el jugador sale de ella, muere
+  restore-blocks-per-tick: 1500   # velocidad de regeneracion de la arena
+  start-saturation: 0.0           # saturacion al empezar cada ronda (0 = ninguna; 5 = la de vanilla). Vida y comida siempre completas
+  arrow-despawn-ticks: 20         # flechas clavadas en bloques desaparecen tras estos ticks (20 = 1 s; -1 = nunca)
+  max-duration-seconds: 1200      # tiempo maximo de una partida; si se pasa, se cancela y la arena se libera (0 = sin limite)
+  allowed-commands:               # comandos permitidos dentro de una partida (sin "/"). /pvplobby y /salir siempre se permiten
+    - salir
+    - pvplobby
+    - pvpspawn
+    - msg
+    - tell
+    - w
+    - r
+    - reply
+
+queue:
+  starting-elo: 1000
+  allowed-commands:               # comandos permitidos MIENTRAS buscas partida (todo lo demas se bloquea)
+    - leavequeue
+    - salircola
+  ranked:
+    initial-range: 100            # diferencia de ELO permitida al entrar a la cola
+    expand-per-second: 10         # cuanto se amplia el rango por cada segundo esperando
+    max-range: 600
+  ffa:
+    min-players: 2
+    max-players: 12
+    start-delay-seconds: 15       # espera desde que hay el minimo de jugadores
+
+elo:
+  k-factor: 32
+  global-exclude-kits: []   # kits que NO cuentan para el ELO global (ej: [mace]). El global = promedio de los demas modos
+
+challenge:
+  expire-seconds: 30
+  cooldown-seconds: 10     # espera minima entre un reto y el siguiente del mismo jugador (0 = sin cooldown)
+
+# Tamano maximo de party segun el rango del LIDER (se toma el mayor al que tenga permiso).
+# Dale estos permisos a cada rango en rangos.yml (VIP, Leyenda, Mitico...).
+party:
+  invite-expire-seconds: 60
+  default-size: 6
+  sizes:
+    - { permission: "practice.party.vip", size: 10 }
+    - { permission: "practice.party.leyenda", size: 13 }
+    - { permission: "practice.party.mitico", size: 16 }
+
+# Sistema de rangos por ELO: Hierro -> Oro -> Diamante -> LT5 ... HT1 (estilo tiers de PvP).
+# El tier se calcula con el ELO ranked. Por defecto se muestra el MEJOR tier entre todos los kits.
+tiers:
+  tab-native: true      # pone el tier despues del nombre en la lista de jugadores (tab)
+                        # Si TAB (plugin) lo pisa: pon false y usa %lwpractice_tier% en TAB
+  display-kit: ""       # vacio = tier segun el ELO GLOBAL (promedio de todos los modos); o el nombre de un kit (ej: sword)
+  list:                 # color: nombre de color (black, gold...) o hex "#rrggbb"
+    - { id: IRON,    name: "Hierro",   tag: "♦",   color: "#9d9d9d",     min-elo: 0 }
+    - { id: GOLD,    name: "Oro",      tag: "♦",   color: "#ffaa00",     min-elo: 1100 }
+    - { id: DIAMOND, name: "Diamante", tag: "♦",   color: "#55ffff",     min-elo: 1300 }
+    - { id: LT5,     name: "LT5",      tag: "LT5", color: "black",       min-elo: 1500 }
+    - { id: HT5,     name: "HT5",      tag: "HT5", color: "dark_gray",   min-elo: 1600 }
+    - { id: LT4,     name: "LT4",      tag: "LT4", color: "dark_green",  min-elo: 1700 }
+    - { id: HT4,     name: "HT4",      tag: "HT4", color: "green",       min-elo: 1800 }
+    - { id: LT3,     name: "LT3",      tag: "LT3", color: "dark_aqua",   min-elo: 1900 }
+    - { id: HT3,     name: "HT3",      tag: "HT3", color: "aqua",        min-elo: 2000 }
+    - { id: LT2,     name: "LT2",      tag: "LT2", color: "gold",        min-elo: 2100 }
+    - { id: HT2,     name: "HT2",      tag: "HT2", color: "yellow",      min-elo: 2200 }
+    - { id: LT1,     name: "LT1",      tag: "LT1", color: "red",         min-elo: 2300 }
+    - { id: HT1,     name: "HT1",      tag: "HT1", color: "light_purple", min-elo: 2400 }
+
+# Trims de armadura (personalizacion por rango). Se aplican a la armadura de cualquier kit.
+trims:
+  enabled: true
+  permission: "practice.trims"     # permiso base para usar trims (dalo a los rangos que quieras)
+  pattern-permissions: {}          # ejemplo: { silence: "practice.trims.mitico", flow: "practice.trims.mitico" }
+  material-permissions: {}         # ejemplo: { netherite: "practice.trims.mitico" }
+
+# Golden head: si tu kit usa una cabeza de jugador con "golden head" en el nombre,
+# al hacer clic derecho da estos efectos. (Si es una manzana dorada normal, funciona como vanilla.)
+golden-head:
+  name-contains: "golden head"
+  regen-seconds: 9
+  regen-amplifier: 1       # 0 = Regen I, 1 = Regen II ...
+  absorption-seconds: 120
+  absorption-amplifier: 0
+
+# Scoreboard lateral propio de PvP (reemplaza al de TAB mientras el jugador esta en spawn/arenas).
+# Hasta 15 lineas por seccion. Variables: %player% %tier% %tier_name% %elo% (global) %wins% %losses%
+# %day% %date% %time% %online% %matches% %queue% %kit% %mode% %round% %opponent%
+# %party_size% %party_max% %party_leader% %team% (equipo en partidas por equipos)
+# Tops (v1.7): %rank% (tu puesto en ELO global, ej #3), %kit_elo% (tu ELO en el kit de la partida),
+# %opponent_elo% (ELO del rival en 1v1), %elo_KIT%, %rank_TABLA%, %top_TABLA_N_name%, %top_TABLA_N_value%
+leaderboards:                     # tops para DecentHolograms / LeaderHeads (placeholders %lwpractice_top_...%)
+  refresh-seconds: 60             # cada cuanto se recalculan
+  size: 10                        # cuantos puestos muestra /practice tops
+  max-positions: 100              # hasta que puesto se puede pedir por placeholder
+  empty-name: "---"               # lo que sale en un puesto vacio
+  empty-value: "0"
+  titles: {}                      # nombre propio de una tabla, ej:  titles: { global: "ELO General", elo_nodebuff: "NoDebuff" }
+
+# Hologramas de tops propios (no necesitan DecentHolograms). Se crean con /practice holo create NOMBRE TABLAS
+# TABLAS: global, elo_KIT, wins, losses, sw_wins, sw_kills... o grupos: all-elo (global + cada kit), elo, sw, all
+holograms:
+  rotate-seconds: 8               # cada cuanto pasa a la siguiente tabla (si el holograma tiene varias)
+  size: 10                        # puestos por pagina
+  view-range: 1.0                 # 1.0 = distancia normal de entidades
+  background: "#40000000"         # ARGB del fondo (#00000000 = transparente)
+  title: "<gradient:#ffd700:#ff8c00><bold>TOP %board%</bold></gradient>"
+  line: "%color%#%pos% <white>%name% <dark_gray>- <yellow>%value%"
+  position-colors: ["<gold><bold>", "<white><bold>", "<#cd7f32><bold>"]   # #1, #2, #3
+  other-color: "<gray>"
+  footer-pages: "<dark_gray>%page%/%pages%"
+  footer: ""
+
+scoreboard:
+  enabled: true
+  hide-tab-scoreboard: true       # solo si aun tienes el plugin TAB: oculta su scoreboard en spawn/arenas
+  timezone: "America/Bogota"
+  title: "<gradient:#55ff55:#00aa00><bold>LOST WORLD</bold></gradient> <gray>PvP</gray>"
+  titles:                         # titulo propio por seccion (si una seccion no esta aqui, usa "title")
+    sw-game: "<gradient:#ffe259:#ffa751><bold>✦ SKYWARS ✦</bold></gradient>"
+    sw-dead: "<gradient:#ff5f6d:#ffc371><bold>✦ SKYWARS ✦</bold></gradient>"
+    sw-queue: "<gradient:#56ccf2:#2f80ed><bold>✦ SKYWARS ✦</bold></gradient>"
+    ffa: "<gradient:#ff416c:#ff4b2b><bold>✦ FFA ✦</bold></gradient>"
+  top-rotation:                   # en el lobby (y en party) el scoreboard muestra un top cada cierto tiempo
+    enabled: true
+    every-seconds: 20             # ciclo completo
+    show-seconds: 7               # de esos, cuantos muestra el top
+    boards: [all-elo]             # va pasando por estas tablas (all-elo = global y luego cada kit)
+    size: 5
+    title: "<gold><bold>TOP %board%"
+    line: "<yellow>%pos%. <white>%name% <gray>%value%"
+    you: "<gray>Tu puesto: <white>%my_pos% <gray>(<yellow>%my_value%<gray>)"
+  lines:
+    ffa:                          # dentro de una arena FFA
+      - "<gray>%day% %date%"
+      - ""
+      - "<gray>Arena: %ffa_arena%"
+      - "<gray>Jugando: <white>%ffa_players%"
+      - ""
+      - "<gray>Kills: <green>%ffa_kills%"
+      - "<gray>Muertes: <red>%ffa_deaths%"
+      - "<gray>Racha: <gold>%ffa_streak% <gray>(mejor %ffa_best_streak%)"
+      - "<gray>KDR: <white>%ffa_kdr%"
+      - ""
+      - "<gray>Reset: <yellow>%ffa_reset%"
+      - "<gray>Combate: <red>%ffa_combat%"
+    lobby:
+      - "<gray>%day% %date%"
+      - ""
+      - "<gray>Jugador: <white>%player%"
+      - "<gray>Rango: %tier% <white>%tier_name%"
+      - "<gray>ELO global: <yellow>%elo% <gray>%rank%"
+      - "<gray>Victorias: <green>%wins%"
+      - "<gray>Derrotas: <red>%losses%"
+      - ""
+      - "<gray>En PvP: <white>%online%"
+      - "<gray>Partidas: <white>%matches%"
+    party:
+      - "<gray>%day% %date%"
+      - ""
+      - "<gray>Jugador: <white>%player%"
+      - "<gray>Rango: %tier% <white>%tier_name%"
+      - "<gray>ELO global: <yellow>%elo%"
+      - ""
+      - "<light_purple>Party <gray>(%party_size%/%party_max%)"
+      - "<gray>Lider: <white>%party_leader%"
+    queue:
+      - "<gray>%day% %date%"
+      - ""
+      - "<gray>Jugador: <white>%player%"
+      - "<gray>Rango: %tier% <white>%tier_name%"
+      - "<gray>ELO global: <yellow>%elo%"
+      - ""
+      - "<yellow>Buscando partida"
+      - "<white>%queue%"
+      - ""
+      - "<gray>/leavequeue para salir"
+    match:
+      - "<gray>%day% %date%"
+      - ""
+      - "<gray>Jugador: <white>%player%"
+      - "<gray>Rango: %tier% <white>%tier_name%"
+      - "<gray>ELO global: <yellow>%elo%"
+      - ""
+      - "<gray>Modo: <white>%mode%"
+      - "<gray>Kit: <white>%kit% <yellow>%kit_elo%"
+      - "<gray>Equipo: %team%"
+      - "<gray>Estado: <white>%round%"
+      - "<gray>Rival: <white>%opponent%"
+      - "<gray>ELO rival: <yellow>%opponent_elo%"
+    spectator:
+      - "<gray>%day% %date%"
+      - ""
+      - "<aqua>Espectando"
+      - "<gray>Modo: <white>%mode%"
+      - "<gray>Kit: <white>%kit%"
+      - "<gray>Estado: <white>%round%"
+      - ""
+      - "<gray>/salir para volver al lobby"
+    event:
+      - "<gray>%day% %date%"
+      - ""
+      - "<white>%event%"
+      - "<gray>Equipo: %team%"
+      - "<gray>Tiempo: <yellow>%timer%"
+      - "<gray>Respawns: <green>%respawns%"
+      - ""
+      - "<gray>Aliados vivos: <green>%ally_alive%"
+      - "<gray>Rivales vivos: <red>%enemy_alive%"
+      - "<gray>Objetivo: <white>%objective%"
+    # --- SkyWars: en partida (vivo), eliminado/espectando y en la cola ---
+    sw-game:
+      - "<dark_gray>%date% <gray>» <white>%sw_map%"
+      - ""
+      - "<white>Estado: %sw_status%"
+      - "<white>Vivos: <green>%sw_alive%<gray>/%sw_players%"
+      - "<white>Tus kills: <yellow>%sw_kills%"
+      - ""
+      - "<white>Borde: %sw_border%"
+      - "<white>Refill: <gold>%sw_refill%"
+      - "<white>Tiempo: <aqua>%sw_timeleft%"
+      - ""
+      - "<gray>Victorias: <green>%sw_wins% <dark_gray>| <gray>Top <yellow>%sw_rank%"
+      - ""
+      - "<gradient:#55ff55:#00aa00><bold>LOST WORLD</bold></gradient> <gray>SkyWars"
+    sw-dead:
+      - "<dark_gray>%date% <gray>» <white>%sw_map%"
+      - ""
+      - "<red><bold>ELIMINADO</bold>"
+      - "<white>Tus kills: <yellow>%sw_kills%"
+      - ""
+      - "<white>Vivos: <green>%sw_alive%<gray>/%sw_players%"
+      - "<white>Borde: %sw_border%"
+      - "<white>Tiempo: <aqua>%sw_timeleft%"
+      - ""
+      - "<gray>/salir <dark_gray>» <gray>volver al lobby"
+    sw-queue:
+      - "<dark_gray>%day% %date%"
+      - ""
+      - "<white>» Jugadores: <green>%sw_queue_players%<gray>/%sw_queue_max%"
+      - "<white>» Minimo: <yellow>%sw_queue_min%"
+      - "%sw_queue_status%"
+      - "<white>» Mapas libres: <aqua>%sw_maps_free%"
+      - ""
+      - "<gold><bold>Tus estadisticas"
+      - "<white>» Victorias: <green>%sw_wins% <gray>(%sw_rank%)"
+      - "<white>» Kills: <yellow>%sw_total_kills%"
+      - "<white>» Partidas: <aqua>%sw_games%"
+      - ""
+      - "<gray>/leavequeue para salir"
+    event-wait:
+      - "<gray>%day% %date%"
+      - ""
+      - "<yellow>Evento: <white>%event%"
+      - "<gray>Jugadores: <white>%joined%/%max%"
+      - "<gray>Empieza en: <yellow>%countdown%"
+      - ""
+      - "<gray>/event leave para salir"
+
+# Eventos (los defines con /practice eventos ... y se inician con /event start NOMBRE)
+# ------------------------------------------------------------------------------------------------
+# Chat, lista de jugadores (tab) y nombres sobre la cabeza: los maneja el plugin con sus rangos
+# (rangos.yml, comando /rango). Ya no hacen falta LuckPerms, TAB ni plugins de chat.
+# Etiquetas: <prefijo> <jugador> <sufijo> <rango> <tier> y en el chat <mensaje>. Colores MiniMessage.
+chat:
+  activo: true
+  formato: "<prefijo><jugador><sufijo> <dark_gray>»</dark_gray> <gray><mensaje>"
+  mensaje-entrada: "<dark_gray>[<green>+</green>]</dark_gray> <prefijo><jugador>"   # "" = el normal, "-" = ninguno
+  mensaje-salida: "<dark_gray>[<red>-</red>]</dark_gray> <prefijo><jugador>"
+tablist:
+  activo: true
+  nombre: "<prefijo><jugador><sufijo> <tier>"   # <tier> solo sale si tiers.tab-native es true
+  actualizar-segundos: 2
+  # variables: %online% %max% %ping% %tps% %jugador% %elo% %tier% %partidas% y <rango>
+  cabecera:
+    - ""
+    - "<gradient:#55ff55:#00aa00><bold>LOST WORLD</bold></gradient> <gray>PvP"
+    - "<gray>Jugadores: <white>%online%<gray>/<white>%max%"
+    - ""
+  pie:
+    - ""
+    - "<gray>Rango: <rango> <dark_gray>| <gray>Ping: <white>%ping%ms <dark_gray>| <gray>TPS: <white>%tps%"
+    - "<gray>Usa <yellow>/perfil</yellow> para tu panel"
+nametags:
+  activo: true            # prefijo del rango sobre la cabeza (en partidas por equipos se ve el color del equipo)
+  mostrar-prefijo: true
+  mostrar-sufijo: true
+
+events:
+  registration-seconds: 180        # tiempo de inscripcion antes de empezar
+  countdown-seconds: 10            # cuenta regresiva al empezar
+  join-from-other-worlds: true     # /event join funciona desde cualquier mundo (te lleva al lobby PvP)
+  default-objective-hp: 20         # golpes que aguanta un bloque objetivo si no indicas otra vida
+  max-duration-seconds: 3600       # tope de duracion de un evento
+  team-reveal-seconds: 3           # al empezar la cuenta regresiva, cada jugador ve en grande su equipo y objetivo (0 = no)
+  landing:                         # lanchas de desembarco (/event set lancha)
+    travel-seconds: 13             # duracion del viaje del barco a la playa
+    boarding-seconds: 10           # al sentarse alguien, espera esto a que suba otro; si nadie sube, zarpa (llena zarpa al instante)
+    button-delay-seconds: 30       # los botones se activan esto despues del primer desembarco
+    seat-block: POLISHED_ANDESITE_STAIRS   # bloque del molde que funciona como asiento (clic derecho para sentarse)
+    seat-height: 0.3               # altura del asiento sobre el bloque (sube o baja si el jugador se ve hundido o flotando)
+  commands:                        # comandos de consola al empezar la pelea y al terminar el evento (por nombre de evento)
+    ww2:                           # ejemplo: los aviones y torretas del plugin WW2 viven y mueren con el evento
+      start: ["ww2 set playa iniciar"]
+      end: ["ww2 set playa detener"]
+  info-item:                       # lana que reciben los inscritos: clic derecho = explicacion del evento en el chat
+    enabled: true
+    slot: 4                        # 0-8 (4 = quinta casilla de la barra; mientras estas inscrito reemplaza al item de party)
+    material: WHITE_WOOL
+    name: "<yellow><bold>Informacion"
+  auto:                            # apertura automatica cada cierto tiempo
+    enabled: false
+    event: ""                      # nombre del evento a abrir (ej: ww2)
+    interval-minutes: 120
+    min-online: 6                  # si hay menos jugadores online, lo salta y reintenta en 10 minutos
+
+# ==========================================================
+#  SkyWars (individual: cada jugador en su isla, el ultimo vivo gana)
+#  Los mapas se arman con /practice skywars ... (ver GUIA-SKYWARS.md)
+#  Los mapas van en el mundo de arenas y se regeneran solos al terminar cada partida.
+# ==========================================================
+skywars:
+  enabled: true
+  min-players: 2               # minimo para empezar
+  max-players: 8               # tope por partida; nunca entran mas jugadores que islas tiene el mapa
+  start-delay-seconds: 30      # espera desde que hay el minimo; si el mapa se llena empieza al instante
+  cage-seconds: 10             # segundos dentro de la jaula de cristal antes de arrancar (5 a 10 va bien)
+  cages: true                  # jaula de cristal alrededor de cada spawn durante la cuenta regresiva
+  cage-material: GLASS
+  refill-seconds: [120, 240]   # momentos (desde que se abren las jaulas) en que se rellenan TODOS los cofres
+  time-limit-seconds: 420      # 7 min de partida como maximo (0 = sin limite)
+  time-limit-winner: kills     # al acabarse el tiempo: kills = gana el vivo con mas kills (empate: mas vida) | none = sin ganador
+  border:                      # borde propio de cada mapa (no es el borde del mundo: cada partida tiene el suyo)
+    enabled: true
+    start-after-seconds: 30    # desde que se abren las jaulas hasta que empieza a cerrarse
+    shrink-seconds: 240        # cuanto tarda en cerrarse (30 s + 240 s = cerrado del todo a los 4:30)
+    initial-size: 0            # lado del cuadrado al empezar, en bloques (0 = automatico: cubre los limites del mapa)
+    final-size: 10             # lado del cuadrado al final
+    damage-per-second: 2.0     # dano por segundo fuera del borde (2.0 = 1 corazon)
+  middle-radius: 15            # cofres a esta distancia del centro (o menos) usan el botin "middle" de loot.yml
+  void-depth: 30               # muerte instantanea al caer esta cantidad de bloques bajo la isla mas baja
+  allow-explosions: true       # TNT, etc. rompen bloques del mapa (igual se regenera)
+  hunger: true
+  natural-regen: true
+  display: "<aqua>SkyWars"
+  icon: NETHER_STAR
+
+# ==========================================================
+#  Armas de datapack (Guns ++) solo dentro de las partidas (ver GUIA-ARMAS.md)
+#  Fuera de partida: no se craftean, no se recogen del suelo y se quitan del inventario.
+#  Dentro de partida las da el kit. Los admins en creativo quedan libres para armar kits.
+# ==========================================================
+armas-datapack:
+  enabled: true
+  namespaces: [thepa]          # namespace de las recetas del datapack (lo ves con /practice armas info)
+  # texto que tienen los componentes de cada arma/municion/granada (lo ves con /practice armas item)
+  marcas: ["thepa", "gz_data", "minecraft:guns/", "minecraft:ammo/", "minecraft:misc/"]
+  revisar-cada-segundos: 5     # cada cuanto se revisan los inventarios de quien no esta en partida
+  mundos-libres: []            # mundos donde las armas se pueden tener siempre, ej: [Helicarriers] (eventos de WW2)
+  mensaje-crafteo: "<red>Las armas solo se usan dentro de las partidas."
+  mensaje-quitadas: "<red>Las armas solo se pueden tener dentro de las partidas."
+  pack:                        # resource pack del datapack, se manda aparte (tu pack de server.properties sigue igual)
+    link: "https://cdn.modrinth.com/data/kdch0Jxf/versions/g0gEOrgt/guns1-21-%286%2C10%29v3-rp.zip"
+    sha1: "93cc81ba51acfcfdb3d4087c1fbcb7db591204cb"
+    obligatorio: true
+    mensaje: "Pack de las armas (animaciones y sonidos)"
+
+# ---------------------------------------------------------------------------
+#  Stun (v2.2.6): al romper un escudo con hacha se quita la inmunidad de ~10 ticks que da vanilla,
+#  asi el combo hacha -> espada/maza entra al instante (con dano y knockback completos).
+#  Cada kit puede forzarlo: /practice kit set NOMBRE stun true|false|auto (o en el menu de reglas del kit).
+#  Vale en duelos, ranked, party, eventos y arenas FFA. Guia: GUIA-STUN.md
+# ---------------------------------------------------------------------------
+stun:
+  por-defecto: true      # kits sin "stun:" propio lo usan
+  empuje: 0.0            # empuje horizontal extra al romper el escudo (0 = nada, 0.4 = como un golpe normal, estilo pre-1.19)
+  empuje-vertical: 0.0   # empuje hacia arriba extra al romper el escudo (0 = nada, 0.3 = un saltito)
+  aviso: true            # "STUN!" en la action bar del que rompe el escudo + sonido + particulas
+
+# ---------------------------------------------------------------------------
+#  Codigos de creador (v2.2.8): /santinator da almas gratis UNA vez por jugador.
+#  Quien ya lo uso se guarda en codigos-usados.yml (borra su linea para dejarlo usarlo otra vez).
+# ---------------------------------------------------------------------------
+codigos-creador:
+  santinator:
+    activado: true
+    almas: 200
+    mensaje: "<gold><bold>¡Codigo de Santinator!</bold></gold> <white>Recibiste <aqua>%almas% almas</aqua> para empezar. Compra trims y tintes en el <light_purple>Vestidor</light_purple>."
+    ya-usado: "Ya usaste este codigo. ¡Gracias por apoyar!"
+
+# ---------------------------------------------------------------------------
+#  Arenas FFA siempre abiertas (v1.10.0). Cada arena se configura con /practice ffa menu NOMBRE
+#  y se guarda en ffa.yml. Guia completa: GUIA-FFA.md
+# ---------------------------------------------------------------------------
+ffa:
+  enabled: true
+  lobby-item: arenas              # arenas = el item FFA del lobby abre el menu de arenas FFA | cola = la cola FFA vieja (partida de varios)
+  combat-blocks-leave: true       # en combate no se puede salir con /salir (desconectarse en combate cuenta como muerte)
+  streak-broadcast-every: 5       # anuncia en la arena cada X kills seguidas (0 = nunca)
+  reset-warnings: [60, 30, 10, 5, 4, 3, 2, 1]   # segundos antes del reset del mapa en que se avisa
+  allowed-commands:               # comandos permitidos dentro de una arena FFA (sin "/"). /salir, /pvplobby y /ffa siempre
+    - ffa
+    - salir
+    - pvplobby
+    - msg
+    - tell
+    - r
+
+# Corazones bajo el nombre de quien pelea (duelos, FFA, SkyWars, eventos)
+vida-bajo-nombre:
+  activo: true

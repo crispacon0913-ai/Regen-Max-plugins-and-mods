@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "I  ",
+    " W ",
+    "  I"
+  ],
+  "result": {
+    "id": "regenmaxarms:suppressor",
+    "count": 1
+  }
+}

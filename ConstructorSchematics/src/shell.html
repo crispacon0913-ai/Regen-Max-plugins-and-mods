@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructor de schematics</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<meta name="claude:search" content="Visor 3D de construcciones de Minecraft. Abre archivos .schem y .schematic de WorldEdit, recorre la construcción en 3D con una cámara libre, revisa qué bloques usa y crea construcciones escribiendo código. Exporta el resultado como .schem para pegarlo con WorldEdit. Parecido a un editor de schematics o visor de bloques.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1d21;--panel:#24272d;--line:#353a42;--ink:#eceae4;--mute:#a3a7ae;--acc:#7cc443;--warn:#e7a23b;--sky:#9cc3e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;padding:12px 18px;border-bottom:1px solid var(--line);background:#16181b}
+h1{font:600 30px/1.05 "Pixelify Sans",Rubik,sans-serif;margin:0;color:var(--acc)}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 62px);min-height:560px}
+#view{position:relative;background:var(--sky);overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+#view.drop::after{content:"Suelta el archivo .schem aquí";position:absolute;inset:12px;border:3px dashed #fff;display:grid;place-items:center;color:#fff;font:600 24px Rubik;background:#0006}
+.hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.chip{background:#16181bd9;color:var(--ink);border-radius:8px;padding:7px 11px;font-size:14px}
+#hover{font-family:"JetBrains Mono",monospace;font-size:13px}
+.top{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.top>*{pointer-events:auto}
+#msg:empty{display:none}
+.jarbar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));background:#16181bf2;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px #0007}
+.jarbar[hidden]{display:none}
+.jarbar p{margin:0;font-size:16px}
+.jarbar small{color:var(--mute);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#3a3f48;border:1px solid #4a505a;border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;color:var(--ink);font-size:16px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#14200a;font-weight:600}
+.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+code{overflow-wrap:anywhere}
+#msg{background:#5a2a17e6}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+[role=tablist]{display:flex;border-bottom:1px solid var(--line)}
+[role=tab]{flex:1;background:none;border:0;color:var(--mute);font:500 15px Rubik;padding:13px 6px;cursor:pointer;border-bottom:3px solid transparent;min-height:46px}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.pane{padding:14px 16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.pane[hidden]{display:none}
+h2{font-size:17px;margin:4px 0 0}
+label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:#3a3f48;border:1px solid #4a505a;border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#14200a;font-weight:600}
+button:disabled{opacity:.6}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[role=tab]:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select,input[type=text]{background:#1b1d21;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;min-height:44px}
+textarea{background:#15171a;border:1px solid var(--line);border-radius:8px;padding:10px;font:13.5px/1.5 "JetBrains Mono",monospace;resize:vertical;tab-size:2;white-space:pre;overflow:auto}
+#code{min-height:300px;flex:1}
+#prompt{font:15px/1.4 Rubik;white-space:normal;min-height:64px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>label{flex:1 1 140px}
+#log{font:12.5px/1.45 "JetBrains Mono",monospace;color:var(--mute);white-space:pre-wrap;margin:0;max-height:120px;overflow:auto}
+#log.err{color:#ff9b7a}
+.drop-zone{border:2px dashed #4a505a;border-radius:10px;padding:18px;text-align:center;color:var(--mute)}
+.drop-zone b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:#1b1d21;border-radius:8px;padding:8px 10px}
+.stats span{display:block;font-size:22px;font-weight:600;color:var(--ink)}
+.stats small{color:var(--mute);font-size:13px}
+#rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rule{background:#1b1d21;border-radius:8px;padding:9px 10px;border-left:4px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.rule.ok{border-color:var(--acc)}.rule.warn{border-color:var(--warn)}
+.rule b{font-size:13px;font-weight:500;color:var(--mute)}
+.rule .big{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.rule small{font-size:13px;color:var(--mute)}
+#blist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+#blist li{display:grid;grid-template-columns:14px minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px}
+#blist i{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px #0005}
+#blist .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#blist .bar{height:8px;background:#1b1d21;border-radius:4px;overflow:hidden}
+#blist em{display:block;height:100%;background:var(--acc)}
+#blist .n{color:var(--mute);font-variant-numeric:tabular-nums}
+#blist .more{display:block;color:var(--mute)}
+pre#cmd{background:#15171a;border-radius:8px;padding:10px;margin:0;font:14px "JetBrains Mono",monospace}
+.note{font-size:14px;color:var(--mute);margin:0}
+.note code{color:var(--ink)}
+#xstatus:empty,#dlnote:empty{display:none}
+input[type=range]{width:160px;accent-color:var(--acc)}
+.keys{font-size:13px;color:var(--mute)}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#view{height:58vh;min-height:340px}aside{border-left:0;border-top:1px solid var(--line)}#code{min-height:260px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Constructor de schematics</h1><p>Abre un .schem, recórrelo en 3D o constrúyelo con código y expórtalo para WorldEdit.</p></header>
+<main>
+<section id="view">
+  <div class="top"><span class="chip" id="src">Cargando…</span><span class="chip" id="mode">Colores</span><span class="chip" id="msg"></span></div>
+  <div id="jarbar" class="jarbar"><p id="jarmsg">Para ver los bloques reales (modelos y texturas de Minecraft), elige el .jar de tu juego. Se lee aquí mismo y no se sube a ningún lado.</p>
+    <button class="go" id="autojar" hidden>Usar el .jar de mi Minecraft</button>
+    <div class="row"><label class="go btn">Elegir .jar de Minecraft<input id="jarfile" type="file" accept=".jar,.zip" multiple hidden></label><button id="later">Ahora no</button></div>
+    <small>Está en <code>%APPDATA%\.minecraft\versions\1.21.11\1.21.11.jar</code> (o la versión que uses).</small></div>
+  <div class="hud">
+    <span class="chip"><span id="dims">—</span> · <span id="shown">0</span> bloques dibujados</span>
+    <label class="chip" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)">Corte <input id="cut" type="range" min="0" max="1" value="1"> <span id="cutv">todo</span></label>
+    <label class="chip" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="water" type="checkbox" checked> Agua</label>
+    <button class="chip" id="reset" style="min-height:36px">Centrar</button>
+    <span class="chip" id="hover">Toca un bloque para ver qué es.</span>
+  </div>
+</section>
+<aside>
+  <div role="tablist"><button role="tab" data-t="codigo">Código</button><button role="tab" data-t="archivo">Archivo</button><button role="tab" data-t="analisis">Análisis</button></div>
+  <div class="pane" id="p-codigo">
+    <div class="row">
+      <label>Ejemplos<select id="ex"><option value="">Elegir…</option><option value="plaza">Plaza de spawn orgánica</option><option value="casa">Casa medieval</option><option value="isla">Isla flotante</option><option value="vacio">Plantilla con la API</option></select></label>
+      <button class="go" id="run">Construir</button>
+    </div>
+    <textarea id="code" spellcheck="false" aria-label="Código de la construcción"></textarea>
+    <pre id="log"></pre>
+    <div id="askbox" hidden>
+      <label>Pídele una construcción a Claude<textarea id="prompt" placeholder="Ej.: un lobby de PvP con cuatro portales, temática nether, 60×60"></textarea></label>
+      <div class="row" style="margin-top:8px"><button id="ask">Pedir a Claude</button></div>
+    </div>
+    <p class="keys">Ctrl+Enter construye. En la vista: arrastra para girar, clic derecho o Shift para mover, rueda para acercar, WASD + Q/E para volar.</p>
+  </div>
+  <div class="pane" id="p-archivo" hidden>
+    <h2>Abrir</h2>
+    <button class="go" id="openAki" style="width:100%;margin-bottom:8px">Abrir lobby AkiPvp</button>
+    <div id="mapas"></div>
+    <label class="drop-zone"><b>Elegir archivo</b>o arrástralo sobre la vista 3D<br>.schem (Sponge v2/v3) · .schematic (MCEdit)<input id="file" type="file" accept=".schem,.schematic" hidden></label>
+    <h2>Texturas de Minecraft</h2>
+    <p class="note" id="packst">Sin texturas: se usan colores.</p>
+    <div class="row"><label class="btn">Elegir .jar o resource pack<input id="jarfile2" type="file" accept=".jar,.zip" multiple hidden></label><button id="clearpacks">Quitar</button></div>
+    <label id="verrow" hidden>Versión de Minecraft (leída de tu .minecraft)<select id="mcver"></select></label>
+    <p class="note">El .jar del juego va primero; un resource pack (.zip) se pone encima. La página los recuerda en este navegador.</p>
+    <div id="installrow" class="row" hidden><button id="install">Instalar como app</button><p class="note" style="flex:1 1 200px">Como app de escritorio lee el .jar solo, directo de tu carpeta .minecraft, sin elegir nada.</p></div>
+    <h2>Exportar para WorldEdit</h2>
+    <label>Nombre<input id="fname" type="text" value="construccion" autocomplete="off"></label>
+    <div class="row">
+      <label>Formato<select id="fmt"><option value="2">Sponge v2 (WorldEdit 7.x, el más compatible)</option><option value="3">Sponge v3 (WorldEdit 7.3+)</option></select></label>
+      <label>Versión del juego<select id="dv"><option value="2586">1.16.5</option><option value="2975">1.18.2</option><option value="3337">1.19.4</option><option value="3465">1.20.1</option><option value="3700">1.20.4</option><option value="3955" selected>1.21.1</option><option value="4189">1.21.4</option></select></label>
+    </div>
+    <button class="go" id="export">Descargar .schem (en .zip)</button>
+    <p class="note" id="dlnote"></p>
+    <p class="note" id="xstatus"></p>
+    <p class="note">Descomprime el .zip y pon el <code>.schem</code> en <code>plugins/WorldEdit/schematics/</code> (servidor) o <code>config/worldedit/schematics/</code> (cliente). Luego, en el juego:</p>
+    <div class="row"><pre id="cmd" style="flex:1"></pre><button id="copy">Copiar</button></div>
+    <p class="note">En construcciones hechas con código, el punto (0, 0, 0) queda donde estés parado al pegar. <code>-a</code> no pega el aire.</p>
+  </div>
+  <div class="pane" id="p-analisis" hidden>
+    <div class="stats"><div><span id="total">0</span><small>bloques</small></div><div><span id="types">0</span><small>tipos</small></div><div><span id="dims2">—</span><small>tamaño</small></div></div>
+    <h2>Contra las reglas del estudio</h2>
+    <div id="rules"></div>
+    <h2>Bloques usados</h2>
+    <ul id="blist"></ul>
+  </div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>

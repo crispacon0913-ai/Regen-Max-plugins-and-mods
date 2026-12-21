@@ -1,0 +1,345 @@
+# WW2 - vehiculos y sets de guerra de Lost World
+# Velocidades en bloques por tick (1 bloque/tick = 72 km/h). Angulos en grados.
+
+equipos:
+  # nombres de equipo del scoreboard que cuentan como cada bando (LostWorldPractice usa lwp_red y lwp_blue)
+  rojo: [lwp_red, red, rojo]
+  azul: [lwp_blue, blue, azul]
+  # un jugador sin equipo puede subirse a cualquier avion (util para probar con amigos fuera del evento)
+  sin-equipo-puede-subir: true
+
+avion:
+  vida: 500                  # vida por defecto (cada modelo la puede cambiar con /ww2 modelo NOMBRE vida N)
+  max-por-equipo: 5
+  reaparicion: ambos         # boton = solo vuelve con su boton | auto = solo, a los X segundos | ambos
+  reaparicion-segundos: 30   # en un set activo, el avion destruido vuelve a su pista despues de esto
+  velocidad:
+    crucero: 0.8             # sin tocar nada en el aire vuelve a esta velocidad
+    maxima: 1.2              # manteniendo W
+    despegue: 0.55           # en pista, hace falta esta velocidad para levantar la nariz
+    perdida: 0.4             # debajo de esto en el aire se cae (entra en perdida)
+    aceleracion: 0.012       # por tick con W
+    frenado: 0.02            # por tick con S
+    picada: 0.015            # cuanto acelera al bajar la nariz (y frena al subirla)
+  giro:
+    horizontal: 2.6          # maximo por tick (giro suave)
+    vertical: 2.0
+    inclinacion-max: 40      # cuanto se ladea visualmente al girar
+    subida-max: 55           # angulo maximo de subida
+    picada-max: 70           # angulo maximo de picada
+    en-pista: 1.5            # giro maximo rodando en el suelo
+  altura-max: 300
+  aterrizaje:
+    velocidad-max: 0.75      # tocar el suelo mas rapido que esto = choque
+    angulo-max: 25           # tocar el suelo con la nariz mas abajo que esto = choque
+  choque:
+    explota: true            # chocar contra un bloque destruye el avion
+    dano: 150                # si explota es false, cuanta vida le quita
+  agua-destruye: true        # caer al agua destruye el avion
+  colision-aviones: true     # dos aviones que se tocan explotan los dos
+  piloto-puede-saltar: false # el piloto solo baja en tierra
+  paracaidas: true           # el artillero puede saltar en el aire con shift
+  cambiar-asiento-con-f: false  # en /ww2 probar siempre se puede
+  fuego-amigo: false
+  dano-por-flecha: 15        # flechas y tridentes de vanilla que pegan al avion
+  explosion:
+    poder: 4.0               # explosion al destruirse (no rompe bloques)
+    fuego: false
+  asiento-ajuste-y: 0.0      # si los sentados se ven hundidos o flotando, sube o baja este numero
+  distancia-vision: 4.0      # multiplicador de distancia a la que se ve el modelo
+
+helicoptero:
+  vida: 400
+  max-por-equipo: 5
+  reaparicion: ambos
+  reaparicion-segundos: 40
+  velocidad:
+    maxima: 0.7              # adelante (atras y de costado van mas lento)
+    aceleracion: 0.025
+    subida: 0.3              # con espacio sube, con control (correr) baja
+  giro: 3.5                  # grados por tick que gira hacia donde mira el piloto
+  inclinacion-max: 14        # cuanto se inclina visualmente al moverse
+  arranque-ticks: 40         # cuanto tarda el rotor en arrancar (no despega antes)
+  caida-sin-piloto: 0.25     # sin piloto el rotor se frena y cae
+  choque-velocidad: 0.55     # tocar algo o el suelo mas rapido que esto = choque
+  altura-max: 300
+
+tanque:
+  vida: 1200
+  max-por-equipo: 5
+  reaparicion: ambos
+  reaparicion-segundos: 45
+  velocidad:
+    maxima: 0.32
+    reversa: 0.15
+    aceleracion: 0.008
+    frenado: 0.03
+  giro: 2.2                  # grados por tick con A/D
+  giro-torreta: 2.5          # la torreta sigue a la camara a esta velocidad
+  elevacion-min: -8
+  elevacion-max: 20
+  escalon: 1.0               # sube escalones de hasta esta altura
+  dano-balas: 0.25           # las balas comunes le hacen esta parte del dano
+
+lancha:                      # lancha de abordaje (/ww2 crear lancha NOMBRE): flota, no sube a tierra
+  vida: 300
+  max-por-equipo: 6
+  reaparicion: ambos
+  reaparicion-segundos: 30
+  velocidad:
+    maxima: 0.45
+    reversa: 0.15
+    aceleracion: 0.01
+    frenado: 0.02
+  giro: 2.5                  # grados por tick con A/D (quieta gira menos)
+  calado: 0.3                # cuanto se hunde en el agua (sube o baja si se ve flotando o hundida)
+  abordaje-altura: 12        # al bajarse encallada, sube hasta esta altura (cubierta de un barco, playa)
+
+barco:                       # barco caminable (/ww2 crear barco NOMBRE): se camina encima mientras avanza
+  # libre = gira a cualquier angulo y anda fluido; al frenar se acomoda solo a 90 grados (donde haya espacio)
+  # pasos = como Movecraft: avanza de a un bloque y gira de 90 en 90
+  navegacion: libre
+  libre:
+    giro-grados: 1.2         # grados por tick que gira con A/D (1.2 = una vuelta entera en 15 segundos)
+    giro-aceleracion: 0.1    # que tan rapido llega a girar a esa velocidad
+    alinear-espera-ticks: 30 # cuanto tiene que estar quieto antes de acomodarse a 90 grados
+    alinear-grados: 2        # que tan rapido se acomoda
+    caminar: 0.216           # velocidad de la gente caminando en la cubierta mientras navega (bloques por tick)
+    correr: 0.281
+    agachado: 0.07
+    salto: 0.42
+    asiento-y: 0.6           # si la gente se ve hundida o flotando mientras navega, sube o baja este numero
+    animacion: true          # los demas ven caminar a la gente de la cubierta mientras navega
+    camara-atras: 2.5        # mientras navega, tu camara va atras de tu personaje (tercera persona); 0 = en su cabeza
+    camara-arriba: 1.0       # y esto mas arriba de su cabeza
+    depurar: false           # true = muestra una alfombra bajo cada uno mientras navega (para probar)
+  vida: 3000
+  max-por-equipo: 1
+  reaparicion: boton
+  reaparicion-segundos: 60
+  velocidad:                 # bloques por tick (0.25 = 5 bloques por segundo). Avanza de a un bloque entero
+    maxima: 0.25
+    reversa: 0.1
+    aceleracion: 0.004       # cuanto sube la velocidad por tick con W
+  giro:
+    ticks: 10                # cuanto tarda el dibujo en girar 90 grados (la gente y el piso giran de una)
+    espera-ticks: 40         # tiempo minimo entre dos giros
+  calado: 2                  # cuantos bloques del casco quedan bajo el agua
+  suavizado-ticks: 1         # cuanto tarda el dibujo en llegar a cada bloque (1 = casi junto con la gente de arriba)
+  dibujo-suave: true         # el dibujo se desliza entre bloque y bloque (el piso y la gente de arriba igual avanzan de a un bloque)
+  teletransporte-relativo: true   # llevar a la gente sin tirarla para atras (false = teletransporte comun de Paper)
+  caida-gracia-ticks: 60     # despues de bajar del barco, cuanto tiempo mas no hay dano de caida
+  colision:
+    distancia: 64            # a cuantos bloques del barco se mandan los bloques falsos (para poder pisarlo)
+    material-losa: PETRIFIED_OAK_SLAB              # losa que el pack vuelve invisible (/ww2 pack generar)
+    material-escalera: WAXED_WEATHERED_CUT_COPPER_STAIRS   # escalera que el pack vuelve invisible
+    escaleras: escalera      # escalera = se suben caminando (necesita el pack); bloque = barrera entera
+    seco-adentro: true       # adentro del casco, bajo la linea de flotacion, no hay agua
+
+sets:
+  aparecen-al-iniciar: true  # al iniciar el set salen todos los aviones y torretas (false = solo con su boton)
+  boton-espera-segundos: 10  # despues de destruirse, cuanto hay que esperar para traerlo con el boton
+
+torretas:
+  reaparicion: ambos         # boton | auto | ambos
+  reaparicion-segundos: 45
+  muere-el-tirador: true     # si la torreta explota con alguien usandola, muere
+  dano-golpe: 1.0            # golpes con espada/hacha: dano del arma x esto
+  dano-por-flecha: 10
+  control: teclas            # teclas = el tirador se sienta al costado: A/D gira, W/S sube y baja | camara = apunta con la camara
+  antiaerea:                 # lenta y pesada: estalla cerca de los aviones
+    vida: 1500
+    giro: 2.5                # grados por tick que gira el canon
+    elevacion-min: 0         # nunca apunta hacia abajo
+    elevacion-max: 85
+    arco: 180                # 180 = gira completa; menos = solo hacia el frente
+    cadencia-ticks: 25
+    velocidad: 3.5
+    gravedad: 0.01
+    dispersion: 0.6
+    vida-ticks: 45           # al terminar su recorrido estalla en el aire
+    proximidad: 2.5          # estalla si pasa a esta distancia de un avion
+    armado-ticks: 4
+    radio: 4.5               # radio del estallido
+    dano-avion: 120          # a aviones y torretas en el estallido (menos cuanto mas lejos)
+    dano-jugador: 3.0        # a jugadores en el estallido
+    sonido: "minecraft:entity.generic.explode"
+  ametralladora:             # nido contra jugadores
+    vida: 400
+    giro: 8
+    elevacion-min: 0
+    elevacion-max: 45
+    arco: 60                 # grados a cada lado del frente
+    cadencia-ticks: 2
+    velocidad: 4.5
+    gravedad: 0.006
+    dispersion: 1.5
+    vida-ticks: 25
+    dano-jugador: 5.0
+    dano-avion: 3
+    sonido: "minecraft:entity.firework_rocket.blast"
+
+armas:
+  ametralladora-piloto:
+    activa: true
+    cadencia-ticks: 3        # ticks entre disparos (mantener clic derecho)
+    velocidad: 4.5           # bloques/tick de la bala (se suma la del avion)
+    gravedad: 0.006
+    dispersion: 0.8          # grados
+    vida-ticks: 30           # cuanto viaja la bala antes de desaparecer
+    dano-jugador: 3.0        # corazones = dano / 2
+    dano-avion: 8
+  ametralladora-artillero:
+    activa: true
+    cadencia-ticks: 3
+    velocidad: 4.0
+    gravedad: 0.006
+    dispersion: 1.2
+    vida-ticks: 30
+    dano-jugador: 3.0
+    dano-avion: 8
+  # como le llega el dano de las armas (balas, explosiones) a los jugadores:
+  #   directo   = dano comun, igual que las bombas de los eventos de LostWorldPractice, y la kill se le anota
+  #               al que disparo (lo recomendado: ningun plugin lo confunde con un golpe de lejos)
+  #   proyectil = como una flecha disparada por el jugador (v0.3.4)
+  #   golpe     = como si el jugador lo golpeara (hasta la v0.3.3; los plugins anti-reach lo pueden cancelar)
+  dano-como: directo
+  ametralladora-helicoptero:
+    activa: true
+    cadencia-ticks: 3
+    velocidad: 4.5
+    gravedad: 0.006
+    dispersion: 1.0
+    vida-ticks: 30
+    dano-jugador: 3.0
+    dano-avion: 8
+  canon-tanque:              # explota al chocar (no rompe bloques)
+    activa: true
+    cadencia-ticks: 80       # 4 segundos entre disparos
+    velocidad: 3.0
+    gravedad: 0.03
+    dispersion: 0.3
+    vida-ticks: 80
+    dano-jugador: 15
+    dano-avion: 250          # golpe directo a un vehiculo
+    poder: 3.0               # poder de la explosion
+    radio: 5                 # vehiculos a esta distancia reciben dano
+    dano-vehiculo: 250
+  ametralladora-tanque:
+    activa: true
+    cadencia-ticks: 3
+    velocidad: 4.5
+    gravedad: 0.006
+    dispersion: 1.5
+    vida-ticks: 25
+    dano-jugador: 3.0
+    dano-avion: 4
+  bombas:
+    activa: true
+    cantidad: 3              # bombas al despegar
+    recarga-segundos: 25     # se recupera una bomba cada tanto
+    gravedad: 0.04
+    poder: 3.5               # poder de la explosion (no rompe bloques)
+    radio-avion: 6           # aviones a esta distancia del impacto reciben dano
+    dano-avion: 150
+  balas-ignoran-invulnerabilidad: true  # cada bala hace dano aunque el jugador acabe de recibir otro golpe
+
+objetos:
+  ametralladora: BLAZE_ROD
+  bomba: TNT
+
+sonidos:                     # claves de sonido (sirven las de un resource pack). Vacio = sin sonido
+  ametralladora: "minecraft:entity.firework_rocket.blast"
+  bomba-cae: "minecraft:entity.tnt.primed"
+  motor: "minecraft:entity.minecart.riding"
+  explosion: "minecraft:entity.generic.explode"
+  impacto-avion: "minecraft:block.anvil.land"
+
+rendimiento:
+  interpolacion-ticks: 2     # suavizado del movimiento del modelo
+  # Junta bloques vecinos iguales en una sola caja estirada (muchas menos entidades por vehiculo).
+  #   todos = cualquier bloque entero y losas (la textura se estira a lo largo de la caja)
+  #   lisos = solo bloques de un color (concreto, lana, terracota, cuarzo/arenisca lisa...): no se nota nada
+  #   no    = un display por bloque, como antes
+  # Cada vehiculo puede tener el suyo: /ww2 set NOMBRE fusion todos|lisos|no|config
+  fusionar-bloques: todos
+  fusion-largo-max: 0        # largo maximo de una caja en bloques (0 = sin limite). Con 3 o 4 la textura se estira menos.
+  entidades-por-tick: 400    # maximo de displays nuevos por tick al armar o rehacer modelos (cuando cargan chunks). El resto sigue el tick siguiente.
+  dormir-quietos: true
+  # Los asientos con alguien encima se mueven como un vehiculo normal en vez de teletransportarse cada tick.
+  # Arregla que algunos jugadores (los que tienen mas ping) no puedan manejar ni girar la camara. false = como antes.
+  asientos-sin-teletransporte: true       # vehiculos vacios y quietos calculan su fisica 1 vez por segundo y nada si su chunk no esta cargado
+  # El giro de un modelo manda un paquete por pieza (un avion de 285 entidades = 285 paquetes por tick a cada jugador).
+  # Cada cuantos ticks se manda; el cliente lo suaviza entre medio. 1 = como antes, 2 = la mitad, 3 = un tercio. Helices y rotores siempre 1.
+  giro-cada-ticks: 2
+  # Las piezas chicas (de a lo sumo tamano-pieza-chica bloques) dejan de dibujarse antes de lejos: distancia de vision x esto.
+  vista-piezas-chicas: 0.5
+  tamano-pieza-chica: 0.5
+  # Rastro de las balas: solo a los jugadores a menos de esta distancia (antes llegaba a todos a 512), una particula cada tantos bloques.
+  rastro-distancia: 128
+  rastro-espaciado: 2.0
+
+# ==========================================================
+#  Modelos de resource pack (/ww2 pack generar, /ww2 pack NOMBRE si)
+#  Cada pieza se dibuja con UN modelo del pack en vez de un display por bloque.
+# ==========================================================
+pack:
+  # El cliente dibuja los modelos de item girados 180 grados. Si el modelo se ve al reves (el frente para atras), pon false y genera de nuevo.
+  girar-180: true
+  # El plugin manda el pack de WW2 aparte al entrar, ademas del pack de server.properties (se pueden tener los dos).
+  # Mas facil: /ww2 pack link URL [SHA1]. Vacio = no lo manda.
+  enviar:
+    link: ""
+    sha1: ""          # el SHA-1 que da mc-packs.net (40 letras y numeros)
+    obligatorio: true # true = quien no lo acepta no puede jugar
+    mensaje: ""       # texto del cartel al pedir el pack (vacio = el de Minecraft)
+
+# ==========================================================
+#  Eventos de los modos de juego (/ww2 modo y /ww2 evento; los jugadores entran con /batalla)
+# ==========================================================
+eventos:
+  # mismo prefijo que LostWorldPractice, asi los anuncios se ven igual en el chat
+  prefijo: "<gradient:#55ff55:#00aa00><bold>LW PvP</bold></gradient> <dark_gray>»</dark_gray> "
+  inscripcion-segundos: 120  # cada modo puede tener la suya (/ww2 modo NOMBRE ajuste inscripcion 60)
+  cuenta-regresiva-segundos: 10
+  espera-final-ticks: 120    # despues de ganar o perder, cuanto esperan antes de volver
+  proteger-mapa: true        # los jugadores en partida no rompen ni ponen bloques
+
+# Pilotos de la IA (modo defensa)
+ia:
+  cono-disparo: 8            # dispara si el blanco esta a menos de estos grados de su nariz
+  distancia-disparo: 55
+  error-punteria: 1.5        # grados de error a proposito (mas = mas facil para los jugadores)
+  altura-minima: 8           # nunca baja de esto sobre el suelo o el agua (salvo los kamikazes al final)
+  altura-ataque: 25          # altura sobre el blanco a la que se acercan
+  bomba-cada-ticks: 60
+  vida-avion: 0              # 0 = la vida del vehiculo
+  vida-helicoptero: 0
+  ametralladora:
+    activa: true
+    cadencia-ticks: 4
+    velocidad: 4.0
+    gravedad: 0.006
+    dispersion: 2.5
+    vida-ticks: 30
+    dano-jugador: 2.0
+    dano-avion: 8
+  barco:                     # dano al barco que defienden los jugadores
+    dano-bala: 4             # cada bala de la IA que pega en el barco
+    dano-bomba: 120          # bomba en el barco (menos si cae cerca)
+    dano-kamikaze: 350       # kamikaze que choca contra el barco
+    dano-choque: 120         # otro avion que se estrella contra el barco
+    cura-por-oleada: 0       # parte de la vida que recupera al pasar cada oleada (0.1 = 10%)
+
+# Guerra de cruceros (y su version Star Wars)
+cruceros:
+  dano-golpe: 2.0            # golpe a un bloque del motor: dano del arma x esto (8 ticks entre golpes)
+  dano-flecha: 20            # flecha o tridente que pega en el motor
+  dano-armas: 1.0            # tiros, golpes y granadas de las armas del datapack al punto: su dano x esto
+  blanco-armas: true         # pone una entidad invisible en cada punto para que las armas del datapack le peguen
+
+# Helicarriers (/ww2 modo crear NOMBRE helicarriers)
+helicarriers:
+  reaparicion-vehiculos: 30          # segundos para que vuelva un vehiculo colocado que destruyeron (cada uno puede tener el suyo)
+  volver-abandonados-segundos: 45    # un vehiculo colocado que dejan vacio lejos de su lugar vuelve solo (0 = no)
+  armas-no-rompen: true              # apaga que las armas del datapack rompan bloques durante la partida (y lo deja como estaba)

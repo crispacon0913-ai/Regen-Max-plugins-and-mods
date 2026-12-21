@@ -1,0 +1,32 @@
+# Rocket League: es el mismo modo que Carros Futbol (futbol-carros.yml), por eso esta apagado. Ver futbol-carros.yml.
+id: rocket
+activo: false
+preparar-mundo: false
+clase: rocket-cola
+preset: rl
+nombre: "&b&lRocket League"
+descripcion:
+  - "&7Colas 1v1 a 5v5 en estadios grandes"
+  - "&7y parque libre, sin salas."
+externo:
+  comando: "rl"
+icono:
+  material: FIREWORK_ROCKET
+  modelo: ""            # item_model del pack (fase 4), ej. lwmenu:modo_rocket
+mundo: world_rocket
+jugadores: { min: 2, max: 6 }   # maximo 3 vs 3
+equipos:
+  - { id: azul, nombre: "Azul", color: "&9" }
+  - { id: naranja, nombre: "Naranja", color: "&6" }
+duracion: 300           # segundos de partido
+mapas: {}
+reglas:
+  goles-para-ganar: 0   # 0 = gana el que va arriba cuando se acaba el tiempo
+  turbo: true
+  salto: true
+ajustes-host:
+  duracion: { min: 120, max: 900, paso: 60 }
+  goles: { min: 0, max: 10 }
+limites:
+  entidades: 160
+  margen: 12            # 137 + 2*12 = 161: cabe en celdas de 256

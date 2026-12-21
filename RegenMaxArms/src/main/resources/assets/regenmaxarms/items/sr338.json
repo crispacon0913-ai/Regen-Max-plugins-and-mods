@@ -1,0 +1,121 @@
+{
+ "model": {
+  "type": "minecraft:composite",
+  "models": [
+   {
+    "type": "minecraft:model",
+    "model": "regenmaxarms:item/gun/sr338_base"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+     {
+      "when": "red_dot",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/sr338_scope_red_dot"
+        },
+        {
+         "type": "minecraft:empty"
+        }
+       ]
+      }
+     },
+     {
+      "when": "holo_sight",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/sr338_scope_holo_sight"
+        },
+        {
+         "type": "minecraft:empty"
+        }
+       ]
+      }
+     },
+     {
+      "when": "acog_4x",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/sr338_scope_acog_4x"
+        },
+        {
+         "type": "minecraft:empty"
+        }
+       ]
+      }
+     },
+     {
+      "when": "scope_8x",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/sr338_scope_scope_8x"
+        },
+        {
+         "type": "minecraft:empty"
+        }
+       ]
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/sr338_irons_up"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 1,
+    "cases": [
+     {
+      "when": "suppressor",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/sr338_muzzle_suppressor"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/sr338_muzzle_default"
+    }
+   },
+   {
+    "type": "minecraft:empty"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 3,
+    "cases": [
+     {
+      "when": "extended_mag",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/sr338_mag_ext"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/sr338_mag"
+    }
+   }
+  ]
+ }
+}

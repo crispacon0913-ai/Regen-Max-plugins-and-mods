@@ -1,0 +1,19 @@
+name: LostWorldBR
+version: '${project.version}'
+main: com.lostworld.br.LostWorldBR
+api-version: '1.21'
+authors: [RegenMaxDev]
+description: Battle Royale en ciudad para LostWorldSalas (avion, paracaidas, loot, zona que cierra, bengalas).
+depend: [LostWorldSalas]
+softdepend: [WW2Armas]
+
+commands:
+  br:
+    description: Administracion del Battle Royale
+    permission: lostworldbr.admin
+    usage: /br <recargar|info>
+
+permissions:
+  lostworldbr.admin:
+    description: Administrar el Battle Royale
+    default: op

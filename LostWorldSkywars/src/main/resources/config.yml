@@ -1,0 +1,18 @@
+# LostWorldSkywars: SkyWars (modo "skywars" de LostWorldSalas). Despues de editar usa /skywars recargar.
+# Los jugadores, mapas y salas simultaneas se cambian en plugins/LostWorldSalas/modos/skywars.yml.
+
+# Segundos (desde que se abren las jaulas) en que los cofres se vuelven a llenar. Lista vacia = nunca.
+recarga: [150, 330]
+
+# Borde final: empuja a todos al centro para la pelea final. Dano = vida por segundo fuera del borde.
+borde:
+  activo: true
+  inicio: 360       # segundos desde que empieza la partida hasta que el borde empieza a cerrar
+  cierre: 150       # segundos que tarda en cerrarse
+  final: 26         # lado final del borde (bloques)
+  dano: 2
+
+# Bajo esta altura (relativa al fondo del mapa) el jugador cae al vacio y queda eliminado.
+vacio: -8
+
+# Cuantos segundos se queda el ganador mirando el podio es de LostWorldSalas (salas.fin). Aqui no se cambia.

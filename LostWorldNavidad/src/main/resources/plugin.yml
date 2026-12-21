@@ -1,0 +1,17 @@
+name: LostWorldNavidad
+version: '${project.version}'
+main: com.lostworld.navidad.NavidadPlugin
+api-version: '1.21'
+authors: [RegenMaxDev]
+description: Decoraciones de Navidad colocables (23 objetos 3D) y envio del resource pack.
+
+commands:
+  navidad:
+    description: Colocar decoraciones de Navidad
+    permission: navidad.admin
+    usage: /navidad <menu|lista|poner <objeto> [escala]|quitar|girar <grados>|escala <n>|limpiar [radio]|esparcir [cantidad] [radio]|pack|recargar>
+
+permissions:
+  navidad.admin:
+    description: Colocar y quitar decoraciones
+    default: op

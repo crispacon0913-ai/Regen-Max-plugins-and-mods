@@ -1,0 +1,84 @@
+# ==========================================================
+#  Botin de los cofres de SkyWars
+#  island = cofres de las islas | middle = cofres del centro (a menos de skywars.middle-radius del centro)
+#
+#  rolls       : cuantos items al azar salen en cada cofre (entre min y max)
+#  guaranteed  : items que salen SIEMPRE en cada cofre (o con "chance" entre 0 y 1)
+#  items       : items al azar; "weight" = que tan comun es (mas alto = sale mas)
+#
+#  Campos de cada item:
+#    material: IRON_SWORD          (nombre de material de Minecraft)
+#    amount: 1   o   min: 16 + max: 32
+#    weight: 10                    (solo en items)
+#    chance: 0.5                   (solo en guaranteed; 1.0 = siempre)
+#    enchantments: ["sharpness:1"] (nombres de encantamiento de Minecraft, en minuscula)
+#    potion: SPEED                 (para POTION / SPLASH_POTION; ej: SWIFTNESS, STRONG_HEALING, FIRE_RESISTANCE)
+#    name: "<gold>Nombre"          (opcional, MiniMessage)
+#
+#  Se aplica con /practice reload. Pruebalo con /practice skywars testloot island|middle mirando un cofre.
+# ==========================================================
+
+island:
+  rolls: { min: 4, max: 6 }
+  guaranteed:
+    - { material: STONE, min: 24, max: 32, chance: 1.0 }
+    - { material: OAK_PLANKS, min: 16, max: 24, chance: 0.6 }
+    - { material: COOKED_BEEF, min: 3, max: 6, chance: 0.6 }
+  items:
+    # armas
+    - { material: STONE_SWORD, weight: 14 }
+    - { material: IRON_SWORD, weight: 9 }
+    - { material: DIAMOND_SWORD, weight: 2 }
+    - { material: STONE_AXE, weight: 6 }
+    - { material: BOW, weight: 5 }
+    - { material: ARROW, min: 6, max: 12, weight: 8 }
+    # armadura
+    - { material: CHAINMAIL_HELMET, weight: 7 }
+    - { material: CHAINMAIL_CHESTPLATE, weight: 6 }
+    - { material: CHAINMAIL_LEGGINGS, weight: 6 }
+    - { material: CHAINMAIL_BOOTS, weight: 7 }
+    - { material: IRON_HELMET, weight: 5 }
+    - { material: IRON_CHESTPLATE, weight: 4 }
+    - { material: IRON_LEGGINGS, weight: 4 }
+    - { material: IRON_BOOTS, weight: 5 }
+    - { material: DIAMOND_BOOTS, weight: 1 }
+    - { material: DIAMOND_HELMET, weight: 1 }
+    # utilidad
+    - { material: STONE_PICKAXE, weight: 7 }
+    - { material: IRON_PICKAXE, weight: 4 }
+    - { material: SNOWBALL, min: 8, max: 16, weight: 8 }
+    - { material: EGG, min: 8, max: 16, weight: 5 }
+    - { material: WATER_BUCKET, weight: 5 }
+    - { material: LAVA_BUCKET, weight: 3 }
+    - { material: GOLDEN_APPLE, weight: 4 }
+    - { material: ENDER_PEARL, weight: 2 }
+    - { material: COBWEB, min: 2, max: 4, weight: 3 }
+    - { material: FISHING_ROD, weight: 3 }
+    - { material: COBBLESTONE, min: 16, max: 32, weight: 8 }
+
+middle:
+  rolls: { min: 5, max: 7 }
+  guaranteed:
+    - { material: GOLDEN_APPLE, min: 1, max: 2, chance: 0.7 }
+  items:
+    - { material: DIAMOND_SWORD, weight: 8 }
+    - { material: DIAMOND_SWORD, weight: 3, enchantments: ["sharpness:1"] }
+    - { material: IRON_SWORD, weight: 6, enchantments: ["sharpness:2"] }
+    - { material: DIAMOND_HELMET, weight: 6 }
+    - { material: DIAMOND_CHESTPLATE, weight: 5 }
+    - { material: DIAMOND_LEGGINGS, weight: 5 }
+    - { material: DIAMOND_BOOTS, weight: 6 }
+    - { material: IRON_CHESTPLATE, weight: 4, enchantments: ["protection:2"] }
+    - { material: BOW, weight: 5, enchantments: ["power:2"] }
+    - { material: ARROW, min: 12, max: 24, weight: 7 }
+    - { material: ENDER_PEARL, min: 1, max: 2, weight: 6 }
+    - { material: GOLDEN_APPLE, min: 1, max: 3, weight: 6 }
+    - { material: SPLASH_POTION, potion: STRONG_HEALING, weight: 4 }
+    - { material: POTION, potion: SWIFTNESS, weight: 4 }
+    - { material: POTION, potion: FIRE_RESISTANCE, weight: 2 }
+    - { material: TNT, min: 2, max: 4, weight: 4 }
+    - { material: FLINT_AND_STEEL, weight: 3 }
+    - { material: LAVA_BUCKET, weight: 3 }
+    - { material: WATER_BUCKET, weight: 3 }
+    - { material: COBBLESTONE, min: 32, max: 64, weight: 6 }
+    - { material: EXPERIENCE_BOTTLE, min: 4, max: 8, weight: 3 }

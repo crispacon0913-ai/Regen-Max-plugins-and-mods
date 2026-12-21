@@ -1,0 +1,45 @@
+# Constructor 0.11.0 (los estadios se movieron a LostWorldFutbol: /estadio)
+
+# Cuantos bloques se ponen por tick al pegar (mas = mas rapido, pero mas lag).
+bloques-por-tick: 4000
+# Tiempo maximo por tick para pegar (ms). Evita congelar el servidor al cargar chunks.
+milisegundos-por-tick: 15
+# Cuantas acciones se pueden deshacer por jugador (/forma deshacer).
+deshacer-maximo: 5
+
+forma:
+  # Maximo de bloques al guardar una forma o estadio (y al alargar).
+  max-bloques: 600000
+
+vista-previa:
+  # Maximo de bloques que muestra el fantasma. Si la forma tiene mas, muestra solo la parte de arriba.
+  max-bloques: 1500
+  # Ticks que tarda el fantasma en deslizarse al moverlo o girarlo (0 = salta).
+  suave-ticks: 3
+
+camino:
+  # Curvas suaves entre los puntos (si no, tramos rectos).
+  curva: true
+  # En las subidas pone losas del mismo material en los medios escalones.
+  losas: true
+  max-bloques: 300000
+
+casas:
+  # Los jugadores pueden tomar una casa libre con /casa reclamar (si no, solo un admin con /barrio asignar).
+  reclamar: true
+
+barrio:
+  # Valores por defecto de /barrio plan (se cambian en el comando: calle 9 largo 60 ...)
+  calle: 7
+  largo-manzana: 48
+  separacion: 2
+  # Bloques entre la vereda y el frente de la casa (jardin). Minimo 1.
+  retiro: 2
+  # Da vuelta algunas casas al azar para que no se vean todas iguales.
+  espejo-al-azar: true
+  material-calle: GRAY_CONCRETE
+  material-acera: SMOOTH_STONE
+  material-manzana: GRASS_BLOCK
+  # Bloques de aire que se limpian encima del terreno antes de construir (0 = no tocar).
+  limpiar-altura: 0
+  max-bloques: 3000000

@@ -1,0 +1,17 @@
+name: LostWorldArcadeLobby
+version: '${project.version}'
+main: com.lostworld.arcadelobby.ArcadeLobbyPlugin
+api-version: '1.21'
+authors: [RegenMaxDev]
+description: Construye el lobby de espera ARCADE de Lost World (neon, gabinetes y estatuas 3D) con un comando.
+
+commands:
+  arcadelobby:
+    description: Construir el lobby arcade
+    permission: arcadelobby.admin
+    usage: /arcadelobby <lista|construir <modulo|todo>|deshacer>
+
+permissions:
+  arcadelobby.admin:
+    description: Construir el lobby arcade
+    default: op

@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 29x15x16
+bloques: 1418
+grupo: nordica
+descripcion: 'Casa larga vikinga (C): Casa larga de roble oscuro con cumbrera de cuernos'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 7.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 5.5]
+  yaw: 180.0

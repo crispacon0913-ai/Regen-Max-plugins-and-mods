@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 19x19x19
+bloques: 1094
+grupo: tropical
+descripcion: 'Palafito (C): Casa de bambu sobre pilotes con terraza y techo a cuatro aguas'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 5.0, 7.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 5.0, 5.5]
+  yaw: 180.0

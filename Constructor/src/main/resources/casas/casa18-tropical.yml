@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 21x17x19
+bloques: 1586
+grupo: tropical
+descripcion: 'Tropical: Madera de jungla, terraza y techo de paja a cuatro aguas'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 2.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 2.0, 6.5]
+  yaw: 180.0

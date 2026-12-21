@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 23x20x21
+bloques: 1875
+grupo: clasica
+descripcion: 'Colonial: Amarilla con portico de dos pisos, columnas y techo a cuatro aguas'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

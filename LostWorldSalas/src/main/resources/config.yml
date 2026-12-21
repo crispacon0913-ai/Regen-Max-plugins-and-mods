@@ -1,0 +1,201 @@
+# =====================================================================
+#  LostWorldSalas - configuracion general
+#  Los minijuegos van en la carpeta modos/ (un archivo por modo).
+#  Despues de cambiar algo: /salas recargar
+# =====================================================================
+
+mundos:
+  # Mundo vacio del menu central. El jugador aparece en 0,0.
+  menu: world_menu
+  # Mundo vacio donde construyes y guardas mapas (/salas plantilla).
+  plantillas: world_plantillas
+  # Distancia de vista y de simulacion de los mundos de modo (en chunks).
+  # El hueco entre salas se calcula con esto: asi una sala nunca ve a otra.
+  distancia-vista: 6
+  distancia-simulacion: 4
+  # Altura donde se pegan los mapas y donde esta la plataforma del lobby.
+  altura: 64
+
+lobby:
+  # Cuadrado alrededor de 0,0 reservado para el lobby fisico de cada modo (en bloques).
+  # Ninguna sala se pone dentro.
+  radio: 128
+  # Si el mundo es nuevo, pone una plataforma de piedra en 0,0 para no caer al vacio.
+  plataforma: true
+
+asignador:
+  # Bloques de margen alrededor de cada mapa (si el modo no dice otro).
+  margen: 16
+
+entrada:
+  # true = al conectarse, todos aparecen en el menu central (world_menu).
+  # Viene en false para que instalar el plugin no cambie nada hasta que tu lo decidas.
+  mandar-a-menu: false
+  # Abre el menu central sola al entrar a world_menu.
+  abrir-menu: false
+
+inventarios:
+  # 0.13.0: mundos de otros modos (Arena PvP, parque de futbol). Ahi manda su plugin: no se guarda ni se devuelve nada.
+  mundos-de-modos: [spawn, arenas, lwf_parque]
+  # Guarda el inventario que el jugador traia de otro mundo (ciudad, practice...) al entrar
+  # al menu o a un lobby de minijuegos, y se lo devuelve al volver. Ponlo en false si usas
+  # Multiverse-Inventories para separar esos mundos.
+  separar: true
+
+chat:
+  # true = el chat de una sala solo lo ven los de esa sala, y los de fuera no ven el de la sala.
+  aislar-salas: true
+
+salas:
+  # Segundos que una sala puede quedar vacia antes de cerrarse sola.
+  vacia-cierra: 120
+  # Cuenta atras antes de empezar (segundos).
+  cuenta-atras: 10
+  # Segundos de podio al terminar, antes de volver a la espera.
+  fin: 8
+  # Tiempo maximo en cada estado (segundos). Si se pasa, el vigilante cierra la sala.
+  tiempo-max:
+    preparando: 120
+    waiting: 3600
+    starting: 60
+    in_game: 3600
+    ending: 60
+
+pegado:
+  # Milisegundos por tick que se usan para pegar o borrar mapas (sube si tarda mucho, baja si da lag).
+  ms-por-tick: 8
+
+menu:
+  # Cada cuantos ticks se actualizan los menus abiertos (20 = 1 segundo).
+  refresco-ticks: 40
+  # Slots de las tarjetas del menu central (cofre de 6 filas, 0 a 53). id del modo -> slots.
+  tarjetas:
+    futbol-carros: [9, 10, 18, 19]
+    carreras: [11, 12, 20, 21]
+    futbol: [14, 15, 23, 24]
+    duelos: [16, 17, 25, 26]
+    skywars: [29, 30, 38, 39]
+    br: [32, 33, 41, 42]
+  # Menu central con el fondo del resource pack (solo a quien cargo el pack; el resto ve el de siempre).
+  fondo: true
+  # Fondo animado (el video del pack) detras de las tarjetas del menu central.
+  fondo-animado: true
+  # Menu central como lista de modos a pantalla completa (dialogo de 1.21.6+, estilo lista de servidores).
+  # Solo a quien cargo el pack; Bedrock y quien no tiene el pack ven el cofre.
+  dialogo:
+    activado: true
+    # Se abre solo al entrar al lobby del menu central (cuando el pack termina de cargar).
+    al-entrar: true
+    # Orden de las filas (ids de modos). Vacio = el orden de menu.tarjetas.
+    modos: [futbol-carros, carreras, futbol, duelos, skywars, br]
+    titulo: "&6&lMinijuegos"
+    salir: "Explorar el lobby"
+    # Boton "Mas opciones" que abre el menu de cofre (salas, crear sala, perfil).
+    boton-mas: true
+  # Texto del candado de "Crear sala" para quien no tiene salas.crear.
+  rango-crear: "&6VIP"
+
+# Portal a la Ciudad Roleplay. Deja mundo vacio para mostrarlo como "proximamente".
+portal:
+  ciudad:
+    mundo: ""
+    x: 0.5
+    y: 65
+    z: 0.5
+    yaw: 0
+
+# Resource pack unico LostWorld-Pack (menu + camisetas + zapatillas), subido a mcpacks.dev. Si subes otro zip: /salas pack url <enlace directo> (el sha1 se mide solo).
+# Se apila con los otros packs del server (carros, camisetas...). /salas pack lo vuelve a mandar.
+aislamiento:
+  # Un jugador hace una cosa a la vez. Estos comandos (de otros modos) no funcionan si esta en una sala
+  # o apuntado/jugando un evento. Vacio = la lista de siempre (jugar, carrera, duel, ffa, lobby, tpa, home...).
+  bloqueados: []
+  # Dentro del mundo de un evento solo funcionan estos (vacio = evento, lava, uhc, msg, tell, r, list...).
+  permitidos-en-evento: []
+
+scoreboard:
+  # Scoreboard lateral de los minijuegos (lobby, salas y eventos). false = apagado (si usas otro plugin de scoreboard).
+  activado: true
+
+eventos:
+  # Mapas ya hechos para que el evento no trabe al empezar: /salas eventos plantillas (crea 5 de lava y 5 de UHC,
+  # semillas sin mar cerca del centro). Cada partida copia uno al azar. Sin plantillas, genera un mundo nuevo.
+  plantillas:
+    radio-sin-mar: 600    # bloques desde el centro que se revisan para que no haya mar (max 700)
+    mar-max: 0.10         # cuanto mar se acepta en ese radio (0.10 = 10%); el centro siempre sin mar
+    pregenerar: 320       # bloques desde el centro que quedan generados (los jugadores aparecen dentro, max 400)
+    intentos: 40          # semillas que prueba por mapa (una por segundo)
+    chunks-a-la-vez: 4    # chunks que genera a la vez; bajalo a 2 si el server sufre
+  # La lava sube (/evento o boton Eventos del menu). Lo organiza quien tenga salas.evento.lava.
+  # Estos son los valores con los que arranca; el host los cambia en el menu antes de empezar.
+  lava:
+    semilla: "643202569219444926"  # semilla fija del mundo ("" o azar = al azar con mapas ya hechos). El host la cambia con /evento semilla <n|azar>
+    fases: true        # 3 fases: normal -> borde cierra y la lava sube -> PvP. false = lava clasica
+    lava: true         # false = la lava no sube nunca
+    gracia: 20         # minutos de fase 1 (tranquila, borde quieto)
+    duracion: 30       # minuto en que el borde llega al final y se activa el PvP
+    borde: 2000        # lado del mundo al empezar
+    borde-final: 100   # lado del borde en el PvP
+    airdrops: 5        # suministros que caen antes del PvP (0 = ninguno)
+    altura-final: 55   # altura de la lava al llegar el PvP (45-60: arriba, cerca de la superficie)
+    inicio: 0          # altura donde arranca la lava
+    intervalo: 20      # segundos entre subidas (modo clasico y despues del PvP)
+    capas: 1           # bloques que sube cada vez (modo clasico y despues del PvP)
+    regeneracion: true
+    pvp: true
+    ultimo-gana: true  # (en modo fases siempre gana el ultimo)
+    ms-por-tick: 6     # tiempo por tick para poner lava (sube si tarda, baja si da lag)
+    airdrop:
+      zanahorias-max: 4      # zanahorias doradas por airdrop: de 1 a este numero
+      velocidad-avion: 1.4   # bloques por tick
+      velocidad-caida: 0.4   # bloques por tick
+  # UHC por equipos (lo organiza quien tenga salas.evento.uhc).
+  uhc:
+    equipo: 2          # 1 individual, 2 duos, 3 trios, 4 escuadras
+    cura: 10           # minuto del Final Heal (0 = sin Final Heal)
+    tp-intervalo: 10   # ticks entre equipo y equipo al llevarlos al mapa (mas alto = mas suave)
+    minerales: 2       # vetas extra por chunk: 0 normal, 1 algo, 2 bastante, 3 muchisimo (tambien pone cana junto al agua)
+    reconexion: 180    # segundos para volver si se cae la conexion (0 = eliminado al salir). En combate (15 s) cuenta como muerte
+    manzanas: 4        # % de que cada hoja suelte manzana (un arbol tiene ~60 hojas: 2-3 manzanas)
+    hojas-rapidas: true # al cortar un arbol sus hojas caen enseguida
+    cana-por-arbol: 1  # cana de azucar que suelta cada arbol cortado
+    borde: 2000        # lado del mundo al empezar
+    duracion: 60       # minutos hasta que el borde queda cerrado (se cierra en la segunda mitad)
+    paz: 15            # minutos sin PvP
+    borde-final: 200   # ultima fase del borde (lado)
+    borde-fases: [1500, 1000, 500]  # lados por los que baja el borde antes de borde-final (solo los menores al tamano inicial)
+    borde-reposo: 35   # % de cada fase que el borde espera quieto antes de cerrarse
+    cutclean: true
+    timber: false
+    hasty: false
+    fireless: false
+    nofall: false
+    doble: false
+    sindiamantes: false
+    regeneracion: false
+    pociones: true     # tienda /pots (Fuerza I, Velocidad I, Salud II, Res. fuego 3 min); el resto de pociones no sale
+    tienda:
+      moneda: GOLD_INGOT # con que se paga (lo que lleve el jugador encima)
+      precios:           # precio de cada compra
+        soporte: 3       # 1 soporte de pociones
+        blaze: 2         # 2 polvo de blaze (combustible y Fuerza)
+        verruga: 1       # 2 verrugas
+        botellas: 1      # 3 frascos
+        azucar: 1        # 2 azucar (Velocidad)
+        melon: 2         # 1 melon brillante (Salud)
+        luminosa: 1      # 1 piedra luminosa (Salud II)
+        magma: 2         # 1 crema de magma (Res. fuego)
+        polvora: 1       # 1 polvora (arrojadiza)
+
+pack:
+  activado: true
+  url: "https://example.com/resource-pack.zip"
+  sha1: ""
+  # true = el plugin baja el zip de la url y usa su sha1 real (al arrancar y cada 10 min).
+  # Asi puedes reemplazar el zip en minepack.fr sin tocar nada aqui.
+  sha1-automatico: true
+  obligatorio: false
+
+# Corazones bajo el nombre en duelos, skywars, br y eventos de pelea (el UHC ya los tiene)
+vida-bajo-nombre:
+  activo: true

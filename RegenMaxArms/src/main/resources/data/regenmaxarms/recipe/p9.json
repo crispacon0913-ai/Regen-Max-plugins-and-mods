@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "regenmaxarms:gun_parts",
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:tripwire_hook"
+  },
+  "pattern": [
+    "PPI",
+    " TI"
+  ],
+  "result": {
+    "id": "regenmaxarms:p9",
+    "count": 1
+  }
+}

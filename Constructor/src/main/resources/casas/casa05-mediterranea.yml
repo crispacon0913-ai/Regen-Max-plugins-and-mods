@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 21x20x18
+bloques: 1872
+grupo: mediterranea
+descripcion: 'Mediterranea: Muros blancos, torre lateral, tejas de ladrillo y contraventanas'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [4.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [4.0, 1.0, 6.5]
+  yaw: 180.0

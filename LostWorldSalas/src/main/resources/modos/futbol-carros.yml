@@ -1,0 +1,33 @@
+# Carros Futbol = Rocket League: un solo modo. "Jugar" abre /rl (LostWorldCarros): colas 1v1 a 5v5 en 8 estadios
+# con tema, parque libre para practicar con el balon y una sola tienda de carros y colores. Sin salas.
+id: futbol-carros
+activo: true
+preparar-mundo: false
+clase: rocket-cola
+preset: rl
+nombre: "&a&lCarros Fútbol"
+descripcion:
+  - "&7Fútbol con carros: colas 1v1 a 5v5"
+  - "&7en 8 estadios, parque libre y tienda."
+externo:
+  comando: "rl lobby"
+icono:
+  material: SLIME_BALL
+  modelo: ""            # item_model del pack (fase 4), ej. lwmenu:modo_futbol
+mundo: world_carros_futbol
+jugadores: { min: 2, max: 10 }
+equipos:
+  - { id: azul, nombre: "Azul", color: "&9" }
+  - { id: naranja, nombre: "Naranja", color: "&6" }
+duracion: 300
+mapas: {}
+reglas:
+  goles-para-ganar: 0
+  turbo: true
+  salto: true
+ajustes-host:
+  duracion: { min: 120, max: 900, paso: 60 }
+  goles: { min: 0, max: 10 }
+limites:
+  entidades: 160
+  margen: 12

@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 25x22x22
+bloques: 2297
+grupo: comercio
+descripcion: 'Hotel (B): Marquesina de entrada y letrero vertical rojo'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 9.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 7.5]
+  yaw: 180.0

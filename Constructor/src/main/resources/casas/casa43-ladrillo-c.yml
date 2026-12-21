@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 19x23x18
+bloques: 2014
+grupo: urbana
+descripcion: 'Casa de ladrillo (C): Townhouse de ladrillo con marcos blancos y dos chimeneas'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

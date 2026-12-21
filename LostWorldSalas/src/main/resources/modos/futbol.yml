@@ -1,0 +1,18 @@
+# Futbol a pie (LostWorldFutbol: colas 1v1 a 5v5 y ranked por club).
+# Por ahora solo tiene mundo y lobby: las partidas en salas llegan cuando LostWorldFutbol se adapte (como Carros).
+id: futbol
+activo: false
+preparar-mundo: true
+clase: futbol
+nombre: "&f&lFútbol"
+descripcion:
+  - "&7Su propio lobby: colas 1v1 a 5v5,"
+  - "&7ranked por club, parque y tienda."
+icono: { material: SLIME_BALL }
+mundo: world_futbol
+jugadores: { min: 2, max: 10 }
+duracion: 600
+mapas: {}
+# Modo grande: "Jugar" te lleva al lobby de LostWorldFutbol (/futbol lobby); ahi estan las colas.
+externo:
+  comando: "futbol lobby"

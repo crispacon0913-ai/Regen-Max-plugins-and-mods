@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 19x15x18
+bloques: 1282
+grupo: rustica
+descripcion: 'Rustica de piedra: Piedra y troncos de abeto, tejado a dos aguas con chimenea'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

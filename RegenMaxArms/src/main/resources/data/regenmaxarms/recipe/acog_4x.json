@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:spyglass",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "ISI",
+    "IRI"
+  ],
+  "result": {
+    "id": "regenmaxarms:acog_4x",
+    "count": 1
+  }
+}

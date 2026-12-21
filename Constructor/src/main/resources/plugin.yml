@@ -1,0 +1,32 @@
+name: Constructor
+version: '${project.version}'
+main: com.lostworld.constructor.ConstructorPlugin
+api-version: '1.21'
+author: RegenMaxDev
+description: Guardar y mover formas, carreteras con curvas y subidas
+commands:
+  forma:
+    description: Guardar, pegar, mover y alargar formas. /forma ayuda
+    aliases: [formas]
+  camino:
+    description: Carreteras con curvas y subidas. /camino ayuda
+    aliases: [carretera, caminos]
+  casa:
+    description: Tu casa (/casa ir, /casa mia, /casa reclamar). Admin - crear casas y sus puntos
+    aliases: [casas, hogar]
+  barrio:
+    description: Generar barrios por manzanas y repartir casas. /barrio ayuda
+    aliases: [barrios]
+  ciudad:
+    description: Construir la ciudad completa (calles, casas, edificios, parques y 4 estadios). /ciudad info
+    aliases: [city]
+  constructor:
+    description: Info y recarga del plugin Constructor
+    aliases: [lwc]
+permissions:
+  constructor.admin:
+    description: Usar todas las herramientas de construccion
+    default: op
+  constructor.casa:
+    description: Usar /casa ir, mia y reclamar
+    default: true

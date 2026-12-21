@@ -1,0 +1,90 @@
+{
+ "model": {
+  "type": "minecraft:composite",
+  "models": [
+   {
+    "type": "minecraft:model",
+    "model": "regenmaxarms:item/gun/s12_base"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+     {
+      "when": "red_dot",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/s12_scope_red_dot"
+        },
+        {
+         "type": "minecraft:empty"
+        }
+       ]
+      }
+     },
+     {
+      "when": "holo_sight",
+      "model": {
+       "type": "minecraft:composite",
+       "models": [
+        {
+         "type": "minecraft:model",
+         "model": "regenmaxarms:item/gun/s12_scope_holo_sight"
+        },
+        {
+         "type": "minecraft:empty"
+        }
+       ]
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/s12_irons_up"
+    }
+   },
+   {
+    "type": "minecraft:empty"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 2,
+    "cases": [
+     {
+      "when": "vertical_grip",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/s12_grip_vertical_grip"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 3,
+    "cases": [
+     {
+      "when": "extended_mag",
+      "model": {
+       "type": "minecraft:model",
+       "model": "regenmaxarms:item/gun/s12_mag_ext"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "regenmaxarms:item/gun/s12_mag"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 23x16x20
+bloques: 1702
+grupo: comercio
+descripcion: 'Cine: Marquesina con luces doradas y carteles'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 8.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 6.5]
+  yaw: 180.0

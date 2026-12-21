@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.regenmax.arms.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AvatarRendererMixin",
+    "AvatarRenderStateMixin",
+    "CameraMixin",
+    "HumanoidModelMixin",
+    "ItemInHandRendererMixin",
+    "MinecraftMixin",
+    "MouseHandlerMixin"
+  ],
+  "injectors": {"defaultRequire": 1}
+}

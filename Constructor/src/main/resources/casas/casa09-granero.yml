@@ -1,0 +1,13 @@
+tipo: casa
+tamano: 24x17x18
+bloques: 1642
+grupo: campo
+descripcion: 'Granero rojo: Estilo granja con techo quebrado, cruces blancas y silo'
+zonas: []
+puntos:
+- tipo: spawn
+  pos: [0.0, 1.0, 9.5]
+  yaw: 180.0
+- tipo: puerta
+  pos: [0.0, 1.0, 7.5]
+  yaw: 180.0
