@@ -1,0 +1,9 @@
+name: LostWorldFutbolTemprano
+version: '${project.version}'
+main: com.lostworld.futbol.temprano.FutbolTemprano
+api-version: '1.21.10'
+author: RegenMaxDev
+description: Version temprana del futbol - solo el balon, que se lleva caminando
+commands:
+  balon:
+    description: Pone un balon donde estas (/balon quitar lo borra)

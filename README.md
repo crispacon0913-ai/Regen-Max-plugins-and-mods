@@ -22,6 +22,7 @@ Cada carpeta es un proyecto independiente (plugins Maven con `pom.xml`, `src/mai
 | `LobbyScan/` | Mod Fabric solo cliente (MC 26.2): escanea construcciones ya cargadas y las exporta como `.schem` (Sponge v3), por partes sin congelar el juego. |
 | `ConstructorSchematics/` | Visor 3D de schematics en el navegador (three.js): lee `.schem`/`.schematic`, construye por codigo (fill, sphere, noise...) y exporta Sponge `.schem`. |
 | `RegenMaxArms/` | Mod Fabric (MC 26.2): armas modernas con aditamentos, modos de disparo, municion, granadas y deslizamiento. |
+| `LostWorldFutbolTemprano/` | Version temprana del futbol: solo el balon (entidad display con fisica propia) que se lleva corriendo; sin patadas ni partidos. |
 | `LostWorldCarros/` | Carros conducibles, Rocket League y carreras con poderes. |
 | `LostWorldSalas/` | Minijuegos por salas: menu central, lobby fisico por modo, salas oficiales y personalizadas. |
 | `Constructor/` | Herramientas de construccion: guardar y mover formas, carreteras con curvas, estadios. |
